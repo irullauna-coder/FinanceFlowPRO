@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="FinanceFlow PRO Clone (V1.8) — Aplikasi pencatatan dan analisis keuangan pribadi berbasis spreadsheet.">
+  <meta name="theme-color" content="#f1f5f9" id="metaThemeColor">
+  <title>FinanceFlow PRO Clone (V1.8)</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='800'%3EFF%3C/text%3E%3C/svg%3E"
+  >
+  <!-- Anti-FOUC: terapkan tema tersimpan sebelum CSS selesai di-render -->
+  <script>
+    (function () {
+      var THEME_KEY = 'ffpro_theme_mode';
+      var saved = 'light';
+      try {
+        var raw = localStorage.getItem(THEME_KEY);
+        if (raw === 'dark' || raw === 'light' || raw === 'auto') {
+          saved = raw;
+        }
+      } catch (_err) {
+        saved = 'light';
+      }
+      var prefersDark = false;
+      try {
+        prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (_err2) {
+        prefersDark = false;
+      }
+      var resolved = saved === 'auto' ? (prefersDark ? 'dark' : 'light') : saved;
+      var root = document.documentElement;
+      root.setAttribute('data-theme', resolved);
+      root.setAttribute('data-theme-mode', saved);
+      root.classList.toggle('dark', resolved === 'dark');
+      var meta = document.getElementById('metaThemeColor');
+      if (meta) {
+        meta.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#f1f5f9');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="ff-app">
+    <!-- Sidebar Desktop & Drawer Mobile (markup statis selaras dengan renderSidebar() di views-modules.js) -->
+    <aside id="sidebar" class="ff-sidebar ff-no-print" aria-label="Navigasi utama">
+      <div class="ff-sidebar-head">
+        <div class="ff-brand">
+          <span class="ff-brand-mark" aria-hidden="true">FF</span>
+          <div class="ff-brand-text">
+            <span class="ff-brand-name">FinanceFlow</span>
+            <span class="ff-brand-ver" id="sidebarAppVersion">PRO Clone · V1.8</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="sidebarCloseBtn"
+          class="ff-sidebar-close"
+          data-action="close-sidebar"
+          aria-label="Tutup menu navigasi"
+        >&times;</button>
+      </div>
+
+      <div class="ff-sidebar-user">
+        <div>
+          <div class="ff-sidebar-hello">Halo, FinanceFlow</div>
+          <div class="ff-sidebar-date" id="sidebarTimezone">WITA</div>
+        </div>
+        <span class="ff-mode-chip is-demo" id="sidebarModeChip">DEMO</span>
+      </div>
+
+      <nav class="ff-sidebar-nav" aria-label="Daftar modul">
+        <div class="ff-nav-section">
+          <div class="ff-nav-section-label">Utama</div>
+          <ul class="ff-nav-list">
+            <li>
+              <a href="#dashboard" class="ff-nav-item is-active" data-nav-id="dashboard" aria-current="page">
+                <span class="ff-nav-icon" aria-hidden="true">&#127968;</span>
+                <span class="ff-nav-label">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="#history" class="ff-nav-item" data-nav-id="history">
+                <span class="ff-nav-icon" aria-hidden="true">&#128220;</span>
+                <span class="ff-nav-label">Riwayat Transaksi</span>
+              </a>
+            </li>
+            <li>
+              <a href="#accounts" class="ff-nav-item" data-nav-id="accounts">
+                <span class="ff-nav-icon" aria-hidden="true">&#128179;</span>
+                <span class="ff-nav-label">Daftar Akun</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="ff-nav-section">
+          <div class="ff-nav-section-label">Perencanaan</div>
+          <ul class="ff-nav-list">
+            <li>
+              <a href="#goals" class="ff-nav-item" data-nav-id="goals">
+                <span class="ff-nav-icon" aria-hidden="true">&#127919;</span>
+                <span class="ff-nav-label">Target Tabungan</span>
+              </a>
+            </li>
+            <li>
+              <a href="#bills" class="ff-nav-item" data-nav-id="bills">
+                <span class="ff-nav-icon" aria-hidden="true">&#128197;</span>
+                <span class="ff-nav-label">Tagihan Rutin</span>
+              </a>
+            </li>
+            <li>
+              <a href="#budget" class="ff-nav-item" data-nav-id="budget">
+                <span class="ff-nav-icon" aria-hidden="true">&#128202;</span>
+                <span class="ff-nav-label">Budgeting &amp; Prediksi</span>
+              </a>
+            </li>
+            <li>
+              <a href="#investments" class="ff-nav-item" data-nav-id="investments">
+                <span class="ff-nav-icon" aria-hidden="true">&#128200;</span>
+                <span class="ff-nav-label">Investasi</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="ff-nav-section">
+          <div class="ff-nav-section-label">Laporan &amp; Sistem</div>
+          <ul class="ff-nav-list">
+            <li>
+              <a href="#report" class="ff-nav-item" data-nav-id="report">
+                <span class="ff-nav-icon" aria-hidden="true">&#128196;</span>
+                <span class="ff-nav-label">Laporan Keuangan</span>
+              </a>
+            </li>
+            <li>
+              <a href="#guide" class="ff-nav-item" data-nav-id="guide">
+                <span class="ff-nav-icon" aria-hidden="true">&#128214;</span>
+                <span class="ff-nav-label">Panduan</span>
+              </a>
+            </li>
+            <li>
+              <a href="#settings" class="ff-nav-item" data-nav-id="settings">
+                <span class="ff-nav-icon" aria-hidden="true">&#9881;&#65039;</span>
+                <span class="ff-nav-label">Pengaturan</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="ff-sidebar-foot">
+        <div class="ff-sidebar-meta">
+          <span>Status Koneksi</span>
+          <span id="sidebarConnStatus">Menyiapkan...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop Drawer Mobile (diawali hidden agar selaras dengan toggleSidebar() di views-modules.js) -->
+    <div id="sidebarBackdrop" class="ff-sidebar-backdrop ff-no-print" hidden aria-hidden="true"></div>
+
+    <!-- Kolom Konten Utama -->
+    <div class="ff-main-shell">
+      <header class="ff-topbar ff-no-print">
+        <div class="ff-topbar-left">
+          <button
+            type="button"
+            id="sidebarToggleBtn"
+            class="ff-menu-btn ff-no-print"
+            aria-label="Buka menu navigasi"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >&#9776;</button>
+          <h1 id="pageTitle" class="ff-topbar-title">Dashboard</h1>
+          <span id="mobileHeaderTitle" class="ff-sr-only" aria-hidden="true">Dashboard</span>
+        </div>
+
+        <div class="ff-topbar-right">
+          <span id="modeBadge" class="ff-mode-badge is-demo" title="Mode sumber data aktif">DEMO</span>
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="ff-btn ff-btn-ghost ff-btn-sm"
+            aria-label="Ganti tema tampilan"
+            title="Ganti tema (Terang / Gelap)"
+          >&#127769;</button>
+          <button
+            type="button"
+            id="syncRefreshBtn"
+            class="ff-btn ff-btn-outline ff-btn-sm ff-desktop-only"
+            aria-label="Muat ulang data"
+            title="Muat ulang data dari sumber aktif"
+          >&#8635; Segarkan</button>
+          <!-- Sengaja tanpa data-action="new-tx" karena dikelola langsung lewat handleQuickAddTx() agar tidak double-open -->
+          <button
+            type="button"
+            id="headerAddTxBtn"
+            class="ff-btn ff-btn-primary ff-btn-sm ff-desktop-only"
+          >+ Transaksi</button>
+        </div>
+      </header>
+
+      <!-- Banner Antrean Draf Offline -->
+      <section
+        id="draftBanner"
+        class="ff-draft-banner ff-no-print"
+        hidden
+        role="status"
+        aria-live="polite"
+      >
+        <div class="ff-draft-banner-text">
+          <span aria-hidden="true">&#9888;&#65039;</span>
+          <span id="draftBannerText">
+            Terdapat <strong id="draftBannerCount">0</strong> draf transaksi offline menunggu sinkronisasi.
+          </span>
+        </div>
+        <div class="ff-draft-banner-actions">
+          <button type="button" id="draftRetryBtn" class="ff-btn ff-btn-warning ff-btn-sm">
+            Kirim Ulang
+          </button>
+          <button type="button" id="draftClearBtn" class="ff-btn ff-btn-ghost ff-btn-sm">
+            Tutup
+          </button>
+        </div>
+      </section>
+
+      <!-- Area Konten Utama & 10 Kontainer View -->
+      <main id="mainContent" class="ff-main-content">
+        <!-- Banner Error Bootstrap (mencegah layar macet kosong saat koneksi Live gagal) -->
+        <section id="bootstrapErrorBanner" class="ff-bootstrap-banner ff-no-print" hidden role="alert">
+          <h3 id="bootstrapErrorTitle">Gagal memuat data dari server Live</h3>
+          <p id="bootstrapErrorMessage">
+            Periksa koneksi internet, URL Web App Google Apps Script, dan Token API di halaman Pengaturan.
+          </p>
+          <div class="ff-header-actions">
+            <button type="button" id="bootstrapRetryBtn" class="ff-btn ff-btn-primary ff-btn-sm">
+              Coba Lagi
+            </button>
+            <button type="button" id="bootstrapDemoBtn" class="ff-btn ff-btn-outline ff-btn-sm">
+              Buka Mode Demo
+            </button>
+            <button type="button" id="bootstrapSettingsBtn" class="ff-btn ff-btn-ghost ff-btn-sm">
+              Ke Pengaturan
+            </button>
+          </div>
+        </section>
+
+        <!-- Loading Awal Bootstrap -->
+        <div id="appBootLoader" class="ff-loading-state" role="status" aria-live="polite">
+          <p>Memuat FinanceFlow PRO Clone (V1.8)...</p>
+        </div>
+
+        <!-- 10 Kontainer .ff-view Wajib -->
+        <section id="view-dashboard" class="ff-view is-active" data-view="dashboard" aria-label="Dashboard">
+          <div class="ff-loading-state">
+            <p>Menyiapkan ringkasan dashboard...</p>
+          </div>
+        </section>
+
+        <section id="view-history" class="ff-view" data-view="history" aria-label="Riwayat Transaksi">
+          <div class="ff-loading-state">
+            <p>Menyiapkan riwayat transaksi...</p>
+          </div>
+        </section>
+
+        <section id="view-accounts" class="ff-view" data-view="accounts" aria-label="Daftar Akun">
+          <div class="ff-loading-state">
+            <p>Menyiapkan daftar akun...</p>
+          </div>
+        </section>
+
+        <section id="view-goals" class="ff-view" data-view="goals" aria-label="Target Tabungan">
+          <div class="ff-loading-state">
+            <p>Menyiapkan target tabungan...</p>
+          </div>
+        </section>
+
+        <section id="view-bills" class="ff-view" data-view="bills" aria-label="Tagihan Rutin">
+          <div class="ff-loading-state">
+            <p>Menyiapkan tagihan rutin...</p>
+          </div>
+        </section>
+
+        <section id="view-investments" class="ff-view" data-view="investments" aria-label="Portofolio Investasi">
+          <div class="ff-loading-state">
+            <p>Menyiapkan portofolio investasi...</p>
+          </div>
+        </section>
+
+        <section id="view-report" class="ff-view" data-view="report" aria-label="Laporan Keuangan">
+          <div class="ff-loading-state">
+            <p>Menyiapkan laporan keuangan...</p>
+          </div>
+        </section>
+
+        <section id="view-budget" class="ff-view" data-view="budget" aria-label="Budgeting dan Prediksi">
+          <div class="ff-loading-state">
+            <p>Menyiapkan budgeting &amp; prediksi...</p>
+          </div>
+        </section>
+
+        <section id="view-guide" class="ff-view" data-view="guide" aria-label="Panduan Penggunaan">
+          <div class="ff-loading-state">
+            <p>Menyiapkan panduan...</p>
+          </div>
+        </section>
+
+        <section id="view-settings" class="ff-view" data-view="settings" aria-label="Pengaturan Aplikasi">
+          <div class="ff-loading-state">
+            <p>Menyiapkan pengaturan...</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Mobile -->
+  <nav
+    id="bottomNav"
+    class="ff-bottom-nav ff-mobile-only ff-no-print"
+    aria-label="Navigasi bawah mobile"
+  >
+    <button
+      type="button"
+      class="ff-bottom-nav-item is-active"
+      data-bottom-nav="dashboard"
+      aria-current="page"
+    >
+      <span class="ff-bottom-nav-icon" aria-hidden="true">&#127968;</span>
+      <span class="ff-bottom-nav-label">Beranda</span>
+    </button>
+    <button
+      type="button"
+      class="ff-bottom-nav-item"
+      data-bottom-nav="history"
+    >
+      <span class="ff-bottom-nav-icon" aria-hidden="true">&#128220;</span>
+      <span class="ff-bottom-nav-label">Riwayat</span>
+    </button>
+    <!-- Sengaja tanpa data-action="new-tx" karena dikelola langsung lewat handleQuickAddTx() agar tidak double-open -->
+    <button
+      type="button"
+      id="bottomNavAddBtn"
+      class="ff-bottom-nav-item ff-bottom-nav-fab"
+      aria-label="Tambah transaksi baru"
+    >
+      <span class="ff-bottom-nav-icon" aria-hidden="true">+</span>
+      <span class="ff-bottom-nav-label">Tambah</span>
+    </button>
+    <button
+      type="button"
+      class="ff-bottom-nav-item"
+      data-bottom-nav="bills"
+    >
+      <span class="ff-bottom-nav-icon" aria-hidden="true">&#128197;</span>
+      <span class="ff-bottom-nav-label">Tagihan</span>
+    </button>
+    <button
+      type="button"
+      class="ff-bottom-nav-item"
+      data-bottom-nav="report"
+    >
+      <span class="ff-bottom-nav-icon" aria-hidden="true">&#128196;</span>
+      <span class="ff-bottom-nav-label">Laporan</span>
+    </button>
+  </nav>
+
+  <!-- Kontainer Toast Notification -->
+  <div
+    id="toastContainer"
+    class="ff-toast-container ff-no-print"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+
+  <!-- Urutan pemuatan script wajib -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/charts-dashboard.js"></script>
+  <script src="js/views-modules.js"></script>
+  <script src="js/crud-tx-akun.js"></script>
+  <script src="js/crud-modules-settings.js"></script>
+
+  <!-- Bootstrap Aplikasi -->
+  <script>
+    (function () {
+      'use strict';
+
+      var VIEW_TITLES = {
+        dashboard: 'Dashboard',
+        history: 'Riwayat Transaksi',
+        accounts: 'Daftar Akun',
+        goals: 'Target Tabungan',
+        bills: 'Tagihan Rutin',
+        investments: 'Investasi',
+        report: 'Laporan Keuangan',
+        budget: 'Budgeting & Prediksi',
+        guide: 'Panduan',
+        settings: 'Pengaturan'
+      };
+
+      /* Hanya cache elemen shell persisten di luar #sidebar (karena renderSidebar() mengganti #sidebar.innerHTML) */
+      var els = {
+        sidebar: document.getElementById('sidebar'),
+        backdrop: document.getElementById('sidebarBackdrop'),
+        toggleBtn: document.getElementById('sidebarToggleBtn'),
+        pageTitle: document.getElementById('pageTitle'),
+        mobileTitle: document.getElementById('mobileHeaderTitle'),
+        modeBadge: document.getElementById('modeBadge'),
+        themeBtn: document.getElementById('themeToggleBtn'),
+        syncBtn: document.getElementById('syncRefreshBtn'),
+        headerAddTxBtn: document.getElementById('headerAddTxBtn'),
+        bottomAddTxBtn: document.getElementById('bottomNavAddBtn'),
+        draftBanner: document.getElementById('draftBanner'),
+        draftRetryBtn: document.getElementById('draftRetryBtn'),
+        draftClearBtn: document.getElementById('draftClearBtn'),
+        bootLoader: document.getElementById('appBootLoader'),
+        bootErrBanner: document.getElementById('bootstrapErrorBanner'),
+        bootErrTitle: document.getElementById('bootstrapErrorTitle'),
+        bootErrMsg: document.getElementById('bootstrapErrorMessage'),
+        bootRetryBtn: document.getElementById('bootstrapRetryBtn'),
+        bootDemoBtn: document.getElementById('bootstrapDemoBtn'),
+        bootSettingsBtn: document.getElementById('bootstrapSettingsBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+        metaTheme: document.getElementById('metaThemeColor')
+      };
+
+      var mediaQueryDark = null;
+      try {
+        mediaQueryDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      } catch (_err) {
+        mediaQueryDark = null;
+      }
+
+      var isSyncingTitle = false;
+      var routerInitialized = false;
+
+      function getFF() {
+        return window.FF || null;
+      }
+
+      function getThemeStorageKey() {
+        var ff = getFF();
+        if (ff && ff.STORAGE_KEYS && ff.STORAGE_KEYS.THEME_MODE) {
+          return ff.STORAGE_KEYS.THEME_MODE;
+        }
+        return 'ffpro_theme_mode';
+      }
+
+      function readStoredThemeMode() {
+        try {
+          var raw = localStorage.getItem(getThemeStorageKey());
+          if (raw === 'dark' || raw === 'light' || raw === 'auto') {
+            return raw;
+          }
+        } catch (_err) {
+          return 'light';
+        }
+        return 'light';
+      }
+
+      function resolveTheme(mode) {
+        if (mode === 'dark' || mode === 'light') {
+          return mode;
+        }
+        return mediaQueryDark && mediaQueryDark.matches ? 'dark' : 'light';
+      }
+
+      function getActiveMode(ff) {
+        var mode = 'demo';
+        if (ff) {
+          if (typeof ff.getMode === 'function') {
+            try {
+              mode = String(ff.getMode() || 'demo').toLowerCase();
+              return mode === 'live' ? 'live' : 'demo';
+            } catch (_e) {}
+          }
+          if (ff.state && ff.state.mode) {
+            mode = String(ff.state.mode).toLowerCase();
+            return mode === 'live' ? 'live' : 'demo';
+          }
+        }
+        return 'demo';
+      }
+
+      function getActiveMonth(ff) {
+        if (!ff) {
+          return undefined;
+        }
+        if (typeof ff.getActiveMonth === 'function') {
+          try {
+            var fromFn = ff.getActiveMonth();
+            if (fromFn) return fromFn;
+          } catch (_e) {}
+        }
+        if (ff.state) {
+          return (
+            ff.state.bulan_aktif ||
+            ff.state.bulanAktif ||
+            ff.state.activeMonth ||
+            ff.state.selectedMonth ||
+            ff.state.currentMonth ||
+            undefined
+          );
+        }
+        return undefined;
+      }
+
+      function refreshViewChartsAfterThemeChange() {
+        var ff = getFF();
+        if (!ff) {
+          return;
+        }
+        /* Re-render view aktif agar warna borderColor/tick/grid Chart.js ikut berubah mengikuti tema */
+        if (typeof ff.refreshCurrentView === 'function') {
+          try {
+            ff.refreshCurrentView();
+            return;
+          } catch (_e2) {}
+        }
+        if (typeof ff.renderActiveView === 'function') {
+          try {
+            ff.renderActiveView();
+            return;
+          } catch (_e3) {}
+        }
+        if (window.Chart && window.Chart.instances) {
+          try {
+            Object.keys(window.Chart.instances).forEach(function (key) {
+              var instance = window.Chart.instances[key];
+              if (instance && typeof instance.update === 'function') {
+                instance.update('none');
+              }
+            });
+          } catch (_e5) {}
+        }
+      }
+
+      function applyTheme(mode, notifyCharts) {
+        var normalized = (mode === 'dark' || mode === 'light' || mode === 'auto') ? mode : 'light';
+        var resolved = resolveTheme(normalized);
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-mode', normalized);
+        root.classList.toggle('dark', resolved === 'dark');
+
+        if (els.metaTheme) {
+          els.metaTheme.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#f1f5f9');
+        }
+        if (els.themeBtn) {
+          els.themeBtn.textContent = resolved === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19';
+          els.themeBtn.title = normalized === 'auto'
+            ? 'Tema: Otomatis (' + (resolved === 'dark' ? 'Gelap' : 'Terang') + ')'
+            : 'Tema: ' + (resolved === 'dark' ? 'Gelap' : 'Terang');
+          els.themeBtn.setAttribute('aria-label', els.themeBtn.title);
+        }
+
+        if (notifyCharts) {
+          refreshViewChartsAfterThemeChange();
+        }
+      }
+
+      function showToast(message, type) {
+        var ff = getFF();
+        if (ff && typeof ff.toast === 'function') {
+          ff.toast(message, type || 'info');
+          return;
+        }
+        if (ff && typeof ff.showToast === 'function') {
+          ff.showToast(message, type || 'info');
+          return;
+        }
+        if (!els.toastContainer) {
+          return;
+        }
+        var kind = type || 'info';
+        var item = document.createElement('div');
+        item.className = 'ff-toast ff-toast-' + kind;
+        item.setAttribute('role', 'status');
+
+        var text = document.createElement('span');
+        text.textContent = String(message || '');
+
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'ff-toast-close';
+        closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
+        closeBtn.innerHTML = '&times;';
+
+        function dismiss() {
+          if (item.parentNode) {
+            item.classList.add('is-hiding');
+            setTimeout(function () {
+              if (item.parentNode) {
+                item.parentNode.removeChild(item);
+              }
+            }, 200);
+          }
+        }
+
+        closeBtn.addEventListener('click', dismiss);
+        item.appendChild(text);
+        item.appendChild(closeBtn);
+        els.toastContainer.appendChild(item);
+        setTimeout(dismiss, 3800);
+      }
+
+      /* Sinkronkan backdrop.hidden & class body agar seragam dengan toggleSidebar() di views-modules.js */
+      function setSidebarOpen(open) {
+        if (!els.sidebar || !els.backdrop) {
+          return;
+        }
+        var isOpen = Boolean(open);
+        els.sidebar.classList.toggle('is-open', isOpen);
+        els.backdrop.classList.toggle('is-open', isOpen);
+        els.backdrop.hidden = !isOpen;
+        els.backdrop.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        document.body.classList.toggle('ff-sidebar-open', isOpen);
+        if (els.toggleBtn) {
+          els.toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+      }
+
+      function syncHeaderTitles(source, target) {
+        if (!source || !target || isSyncingTitle) {
+          return;
+        }
+        var value = (source.textContent || '').trim();
+        if (value && (target.textContent || '').trim() !== value) {
+          isSyncingTitle = true;
+          target.textContent = value;
+          isSyncingTitle = false;
+        }
+      }
+
+      function getCurrentViewId() {
+        var rawHash = (window.location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
+        if (rawHash && Object.prototype.hasOwnProperty.call(VIEW_TITLES, rawHash)) {
+          return rawHash;
+        }
+        var activeView = document.querySelector('.ff-view.is-active, .ff-view.active');
+        if (activeView && activeView.id && activeView.id.indexOf('view-') === 0) {
+          return activeView.id.slice(5);
+        }
+        return 'dashboard';
+      }
+
+      /* Mendukung data-nav-id (views-modules.js) maupun data-nav (fallback) */
+      function syncActiveNav(viewId) {
+        var target = viewId || getCurrentViewId();
+        var sidebarItems = document.querySelectorAll('#sidebar .ff-nav-item[data-nav-id], #sidebar .ff-nav-item[data-nav]');
+        sidebarItems.forEach(function (el) {
+          var id = el.getAttribute('data-nav-id') || el.getAttribute('data-nav');
+          var isMatch = id === target;
+          el.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            el.setAttribute('aria-current', 'page');
+          } else {
+            el.removeAttribute('aria-current');
+          }
+        });
+
+        var bottomItems = document.querySelectorAll('[data-bottom-nav]');
+        bottomItems.forEach(function (el) {
+          var isMatch = el.getAttribute('data-bottom-nav') === target;
+          el.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            el.setAttribute('aria-current', 'page');
+          } else {
+            el.removeAttribute('aria-current');
+          }
+        });
+
+        if (els.pageTitle && VIEW_TITLES[target]) {
+          els.pageTitle.textContent = VIEW_TITLES[target];
+        }
+        if (els.mobileTitle && VIEW_TITLES[target]) {
+          els.mobileTitle.textContent = VIEW_TITLES[target];
+        }
+      }
+
+      function fallbackSwitchView(viewId) {
+        var target = Object.prototype.hasOwnProperty.call(VIEW_TITLES, viewId) ? viewId : 'dashboard';
+        var views = document.querySelectorAll('.ff-view');
+        views.forEach(function (sec) {
+          sec.classList.toggle('is-active', sec.id === 'view-' + target);
+        });
+        syncActiveNav(target);
+        if (window.location.hash !== '#' + target) {
+          window.location.hash = target;
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function navigateToView(viewId) {
+        var target = Object.prototype.hasOwnProperty.call(VIEW_TITLES, viewId) ? viewId : 'dashboard';
+        var ff = getFF();
+        if (ff && typeof ff.navigate === 'function') {
+          ff.navigate(target);
+          syncActiveNav(target);
+          return;
+        }
+        if (ff && typeof ff.goToView === 'function') {
+          ff.goToView(target);
+          syncActiveNav(target);
+          return;
+        }
+        fallbackSwitchView(target);
+      }
+
+      /* Query elemen di dalam #sidebar secara dinamis agar tidak stale setelah renderSidebar() */
+      function updateStatusIndicators() {
+        var ff = getFF();
+        var isLive = getActiveMode(ff) === 'live';
+
+        if (els.modeBadge) {
+          els.modeBadge.textContent = isLive ? 'LIVE' : 'DEMO';
+          els.modeBadge.classList.toggle('is-live', isLive);
+          els.modeBadge.classList.toggle('is-demo', !isLive);
+        }
+
+        var sidebarModeChip = document.getElementById('sidebarModeChip');
+        if (sidebarModeChip) {
+          sidebarModeChip.textContent = isLive ? 'LIVE' : 'DEMO';
+          sidebarModeChip.classList.toggle('is-live', isLive);
+          sidebarModeChip.classList.toggle('is-demo', !isLive);
+        }
+
+        var connStatus = document.getElementById('sidebarConnStatus');
+        if (connStatus) {
+          if (!navigator.onLine) {
+            connStatus.textContent = 'Offline';
+          } else if (isLive) {
+            connStatus.textContent = 'Terhubung Live';
+          } else {
+            connStatus.textContent = 'Mode Demo Lokal';
+          }
+        }
+
+        /* Selaraskan pembacaan pengaturan_app (array [{Key, Value}]) maupun objek */
+        var appVer = (ff && typeof ff.getSetting === 'function')
+          ? ff.getSetting('VERSI_APP', '')
+          : '';
+        var tz = (ff && typeof ff.getSetting === 'function')
+          ? ff.getSetting('TIMEZONE', '')
+          : '';
+        if (!appVer || !tz) {
+          var cfg = (ff && ff.state && (ff.state.pengaturan_app || ff.state.settings)) || null;
+          if (cfg && !Array.isArray(cfg)) {
+            appVer = appVer || cfg.VERSI_APP || cfg.versi_app || '';
+            tz = tz || cfg.TIMEZONE || cfg.timezone || '';
+          }
+        }
+        var sidebarVersion = document.getElementById('sidebarAppVersion');
+        var sidebarTz = document.getElementById('sidebarTimezone');
+        if (sidebarVersion && appVer) {
+          sidebarVersion.textContent = 'PRO Clone \u00B7 ' + appVer;
+        }
+        if (sidebarTz && tz && !sidebarTz.textContent.includes('\u00B7')) {
+          sidebarTz.textContent = tz === 'Asia/Makassar' ? 'WITA (UTC+8)' : tz;
+        }
+      }
+
+      function showBootstrapError(err, customTitle) {
+        if (els.bootErrTitle) {
+          els.bootErrTitle.textContent = customTitle || 'Gagal memuat data aplikasi';
+        }
+        if (els.bootErrMsg) {
+          var detail = err && err.message ? err.message : String(err || 'Terjadi kesalahan koneksi.');
+          els.bootErrMsg.textContent = detail + ' Anda dapat mencoba ulang, beralih ke Mode Demo, atau membuka Pengaturan untuk memeriksa konfigurasi Live.';
+        }
+        if (els.bootErrBanner) {
+          els.bootErrBanner.hidden = false;
+        }
+        var connStatus = document.getElementById('sidebarConnStatus');
+        if (connStatus) {
+          connStatus.textContent = 'Gagal Sinkron';
+        }
+      }
+
+      function hideBootstrapError() {
+        if (els.bootErrBanner) {
+          els.bootErrBanner.hidden = true;
+        }
+      }
+
+      /* Prioritaskan FF.crudTxAkun.openTxModal sesuai kontrak crud-tx-akun.js */
+      function handleQuickAddTx() {
+        var ff = getFF();
+        if (ff && ff.crudTxAkun && typeof ff.crudTxAkun.openTxModal === 'function') {
+          ff.crudTxAkun.openTxModal({ mode: 'create', defaultTipe: 'Expense' });
+          return;
+        }
+        if (ff && typeof ff.openTxModal === 'function') {
+          ff.openTxModal();
+          return;
+        }
+        if (ff && ff.crud && typeof ff.crud.openTxModal === 'function') {
+          ff.crud.openTxModal();
+          return;
+        }
+        var existingBtn = document.querySelector('#view-dashboard [data-action="new-tx"], #view-history [data-action="new-tx"]');
+        if (existingBtn) {
+          existingBtn.click();
+          return;
+        }
+        navigateToView('history');
+        showToast('Buka menu Tambah Transaksi pada halaman Riwayat atau Dashboard.', 'info');
+      }
+
+      function bindUiEvents() {
+        if (els.toggleBtn) {
+          els.toggleBtn.addEventListener('click', function () {
+            var isOpen = els.sidebar && els.sidebar.classList.contains('is-open');
+            setSidebarOpen(!isOpen);
+          });
+        }
+
+        if (els.backdrop) {
+          els.backdrop.addEventListener('click', function () {
+            setSidebarOpen(false);
+          });
+        }
+
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && els.sidebar && els.sidebar.classList.contains('is-open')) {
+            setSidebarOpen(false);
+          }
+        });
+
+        /* Delegasi penuh di #sidebar agar tetap aktif setelah innerHTML diganti renderSidebar() */
+        if (els.sidebar) {
+          els.sidebar.addEventListener('click', function (ev) {
+            if (ev.target.closest('#sidebarCloseBtn, [data-action="close-sidebar"]')) {
+              setSidebarOpen(false);
+              return;
+            }
+            var link = ev.target.closest('.ff-nav-item[data-nav-id], .ff-nav-item[data-nav]');
+            if (!link) {
+              return;
+            }
+            var targetView = link.getAttribute('data-nav-id') || link.getAttribute('data-nav');
+            if (!routerInitialized) {
+              ev.preventDefault();
+              fallbackSwitchView(targetView);
+            } else {
+              setTimeout(function () { syncActiveNav(targetView); }, 0);
+            }
+            if (window.innerWidth <= 1024) {
+              setSidebarOpen(false);
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-bottom-nav]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var targetView = btn.getAttribute('data-bottom-nav');
+            if (targetView) {
+              navigateToView(targetView);
+            }
+          });
+        });
+
+        if (els.themeBtn) {
+          els.themeBtn.addEventListener('click', function () {
+            var currentResolved = document.documentElement.getAttribute('data-theme') || 'light';
+            var nextMode = currentResolved === 'dark' ? 'light' : 'dark';
+            var ff = getFF();
+            if (ff && typeof ff.setThemeMode === 'function') {
+              ff.setThemeMode(nextMode);
+            } else {
+              if (ff && typeof ff.applyThemeMode === 'function') {
+                ff.applyThemeMode(nextMode);
+              }
+              try {
+                localStorage.setItem(getThemeStorageKey(), nextMode);
+              } catch (_err) {}
+            }
+            applyTheme(nextMode, true);
+          });
+        }
+
+        if (mediaQueryDark) {
+          var handleSchemeChange = function () {
+            var activeMode = readStoredThemeMode();
+            if (activeMode === 'auto') {
+              applyTheme('auto', true);
+            }
+          };
+          if (typeof mediaQueryDark.addEventListener === 'function') {
+            mediaQueryDark.addEventListener('change', handleSchemeChange);
+          } else if (typeof mediaQueryDark.addListener === 'function') {
+            mediaQueryDark.addListener(handleSchemeChange);
+          }
+        }
+
+        /* Segarkan: teruskan bulan aktif + { mode, force: true }, lalu prioritaskan refreshCurrentView() */
+        if (els.syncBtn) {
+          els.syncBtn.addEventListener('click', async function () {
+            var ff = getFF();
+            if (!ff || typeof ff.loadInit !== 'function') {
+              showToast('Modul inti belum siap.', 'warning');
+              return;
+            }
+            els.syncBtn.disabled = true;
+            try {
+              hideBootstrapError();
+              var activeMonth = getActiveMonth(ff);
+              var activeMode = getActiveMode(ff);
+              await ff.loadInit(activeMonth, { mode: activeMode, force: true });
+              updateStatusIndicators();
+              if (typeof ff.updateDraftBanner === 'function') {
+                ff.updateDraftBanner();
+              }
+              if (typeof ff.refreshCurrentView === 'function') {
+                await ff.refreshCurrentView();
+              } else if (typeof ff.renderActiveView === 'function') {
+                ff.renderActiveView();
+              } else if (routerInitialized) {
+                syncActiveNav(getCurrentViewId());
+              }
+              showToast('Data berhasil dimuat ulang.', 'success');
+            } catch (err) {
+              showBootstrapError(err, 'Gagal menyegarkan data');
+              showToast('Gagal memuat ulang data: ' + (err && err.message ? err.message : 'Koneksi gagal'), 'error');
+            } finally {
+              els.syncBtn.disabled = false;
+            }
+          });
+        }
+
+        if (els.headerAddTxBtn) {
+          els.headerAddTxBtn.addEventListener('click', handleQuickAddTx);
+        }
+        if (els.bottomAddTxBtn) {
+          els.bottomAddTxBtn.addEventListener('click', handleQuickAddTx);
+        }
+
+        /* Retry Draf: prioritaskan FF.retryPendingDrafts() */
+        if (els.draftRetryBtn) {
+          els.draftRetryBtn.addEventListener('click', async function () {
+            var ff = getFF();
+            var retryFn = ff && (ff.retryPendingDrafts || ff.flushDraftQueue || ff.syncDrafts);
+            if (typeof retryFn !== 'function') {
+              showToast('Fungsi sinkronisasi draf dikelola melalui halaman Pengaturan.', 'info');
+              return;
+            }
+            els.draftRetryBtn.disabled = true;
+            try {
+              var summary = await retryFn.call(ff);
+              if (typeof ff.updateDraftBanner === 'function') {
+                ff.updateDraftBanner();
+              }
+              if (summary && typeof summary.sent === 'number') {
+                var warnings = Number(summary.warnings || 0);
+                var failed = Number(summary.failed || 0);
+                var tone = failed > 0 ? 'warning' : (warnings > 0 ? 'info' : 'success');
+                showToast(
+                  'Retry draf selesai: ' + summary.sent + ' terkirim, ' + warnings + ' peringatan, ' + failed + ' gagal.',
+                  tone
+                );
+              } else {
+                showToast('Sinkronisasi draf selesai diproses.', 'success');
+              }
+            } catch (err) {
+              showToast('Gagal mengirim ulang draf: ' + (err && err.message ? err.message : err), 'error');
+            } finally {
+              els.draftRetryBtn.disabled = false;
+            }
+          });
+        }
+
+        if (els.draftClearBtn) {
+          els.draftClearBtn.addEventListener('click', function () {
+            if (els.draftBanner) {
+              els.draftBanner.hidden = true;
+            }
+          });
+        }
+
+        if (els.bootRetryBtn) {
+          els.bootRetryBtn.addEventListener('click', function () {
+            bootstrap();
+          });
+        }
+
+        if (els.bootDemoBtn) {
+          els.bootDemoBtn.addEventListener('click', function () {
+            var ff = getFF();
+            if (ff && typeof ff.setMode === 'function') {
+              try { ff.setMode('demo'); } catch (_e) {}
+            } else if (ff && ff.state) {
+              ff.state.mode = 'demo';
+              ff.state.isDemo = true;
+            }
+            bootstrap();
+          });
+        }
+
+        if (els.bootSettingsBtn) {
+          els.bootSettingsBtn.addEventListener('click', function () {
+            navigateToView('settings');
+          });
+        }
+
+        window.addEventListener('hashchange', function () {
+          syncActiveNav(getCurrentViewId());
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 1024 && els.sidebar && els.sidebar.classList.contains('is-open')) {
+            setSidebarOpen(false);
+          }
+        });
+
+        window.addEventListener('online', function () {
+          updateStatusIndicators();
+          showToast('Koneksi internet kembali online.', 'success');
+        });
+
+        window.addEventListener('offline', function () {
+          updateStatusIndicators();
+          showToast('Anda sedang offline. Perubahan Live akan masuk antrean draf.', 'warning');
+        });
+
+        if (window.MutationObserver && els.pageTitle && els.mobileTitle) {
+          var obsDesktop = new MutationObserver(function () {
+            syncHeaderTitles(els.pageTitle, els.mobileTitle);
+          });
+          var obsMobile = new MutationObserver(function () {
+            syncHeaderTitles(els.mobileTitle, els.pageTitle);
+          });
+          obsDesktop.observe(els.pageTitle, { childList: true, characterData: true, subtree: true });
+          obsMobile.observe(els.mobileTitle, { childList: true, characterData: true, subtree: true });
+        }
+      }
+
+      async function bootstrap() {
+        hideBootstrapError();
+        if (els.bootLoader) {
+          els.bootLoader.hidden = false;
+        }
+
+        applyTheme(readStoredThemeMode(), false);
+
+        var ff = getFF();
+        if (!ff) {
+          if (els.bootLoader) {
+            els.bootLoader.hidden = true;
+          }
+          showBootstrapError(
+            new Error('File js/core.js gagal dimuat atau objek window.FF belum tersedia.'),
+            'Gagal menginisialisasi modul inti'
+          );
+          return;
+        }
+
+        var loadFailed = false;
+        try {
+          if (typeof ff.loadInit === 'function') {
+            await ff.loadInit();
+          }
+        } catch (err) {
+          loadFailed = true;
+          showBootstrapError(err, 'Gagal terhubung ke sumber data Live');
+          showToast(
+            'Koneksi Live gagal. Periksa pengaturan atau gunakan Mode Demo.',
+            'error'
+          );
+        }
+
+        /* Re-apply tema setelah loadInit selesai agar selaras dengan pengaturan_app */
+        applyTheme(readStoredThemeMode(), false);
+        updateStatusIndicators();
+
+        if (typeof ff.updateDraftBanner === 'function') {
+          try { ff.updateDraftBanner(); } catch (_e) {}
+        }
+
+        /* initRouter wajib dipanggil setelah await FF.loadInit() selesai */
+        try {
+          if (typeof ff.initRouter === 'function' && !routerInitialized) {
+            ff.initRouter();
+            routerInitialized = true;
+          } else if (!routerInitialized) {
+            fallbackSwitchView(getCurrentViewId());
+          }
+        } catch (routerErr) {
+          fallbackSwitchView(getCurrentViewId());
+          showToast('Router fallback aktif: ' + (routerErr && routerErr.message ? routerErr.message : routerErr), 'warning');
+        } finally {
+          if (els.bootLoader) {
+            els.bootLoader.hidden = true;
+          }
+        }
+
+        syncActiveNav(getCurrentViewId());
+
+        if (loadFailed && !routerInitialized) {
+          fallbackSwitchView('settings');
+        }
+      }
+
+      bindUiEvents();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
+<!-- === END OF index.html === -->
