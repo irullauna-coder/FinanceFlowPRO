@@ -1732,7 +1732,7 @@ ${S} .ff-draft-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-
       });
       const st = getState();
       st.hideBalances = false;
-      st.riwayatFilter = { bulan: getActiveMonth('active'), tipe: 'ALL', periode: 'CURRENT', q: '', page: 1 };
+      st.riwayatFilter = { bulan: getActiveMonth('active'), tipe: 'ALL', periode: 'CURRENT', q: '', page: 1, page_size: 50 };
     } catch (err) {
       return notify(redactTokenInText(err?.message || 'Gagal membersihkan cache.'), 'error');
     }

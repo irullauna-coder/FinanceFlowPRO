@@ -22,9 +22,29 @@
    * ========================================================================= */
 
   var PAGE_SIZE = 12;
+  var HISTORY_PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 200];
+  var HISTORY_DEFAULT_PAGE_SIZE = 50;
   var EXPORT_PAGE_SIZE = 5000;
   var MAX_EXPORT_PAGES = 20;
   var DEFAULT_COLOR = '#64748b';
+
+  function sanitizeHistoryPageSize(value) {
+    var num = parseInt(value, 10);
+    return HISTORY_PAGE_SIZE_OPTIONS.indexOf(num) >= 0 ? num : HISTORY_DEFAULT_PAGE_SIZE;
+  }
+
+  function persistHistoryPageSize(pageSize) {
+    try {
+      var filterKey = (FF.STORAGE_KEYS && FF.STORAGE_KEYS.FILTER_STATE) || 'ffpro_filter_state';
+      var saved = (typeof FF.storageGetJSON === 'function' ? FF.storageGetJSON(filterKey, {}) : null) || {};
+      saved.page_size = sanitizeHistoryPageSize(pageSize);
+      if (typeof FF.storageSetJSON === 'function') {
+        FF.storageSetJSON(filterKey, saved);
+      }
+    } catch (_err) {
+      // Abaikan jika penyimpanan lokal dibatasi
+    }
+  }
   var MONTHS_SHORT = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
     'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
@@ -614,7 +634,8 @@
         bulan: activeYm,
         tipe: 'ALL',
         q: '',
-        page: 1
+        page: 1,
+        page_size: HISTORY_DEFAULT_PAGE_SIZE
       };
     } else {
       var rawBulan = String(FF.state.riwayatFilter.bulan || '');
@@ -626,6 +647,7 @@
       if (modeChanged || !FF.state.riwayatFilter.page || FF.state.riwayatFilter.page < 1) {
         FF.state.riwayatFilter.page = 1;
       }
+      FF.state.riwayatFilter.page_size = sanitizeHistoryPageSize(FF.state.riwayatFilter.page_size);
     }
     if (!FF.state.riwayatData || typeof FF.state.riwayatData !== 'object') {
       FF.state.riwayatData = {
@@ -633,7 +655,7 @@
         total: 0,
         total_rows: 0,
         page: 1,
-        page_size: PAGE_SIZE,
+        page_size: FF.state.riwayatFilter.page_size,
         total_pages: 1,
         sum_income: 0,
         sum_expense: 0
@@ -1029,18 +1051,40 @@
     );
   }
 
-  function renderPaginationHtml(page, totalPages, totalRows, actionName) {
+  function renderPaginationHtml(page, totalPages, totalRows, actionName, opts) {
     var safeTotalPages = Math.max(1, toNum(totalPages, 1));
     var safePage = Math.min(Math.max(1, toNum(page, 1)), safeTotalPages);
     var safeRows = Math.max(0, toNum(totalRows, 0));
     var prevDisabled = safePage <= 1 ? ' disabled' : '';
     var nextDisabled = safePage >= safeTotalPages ? ' disabled' : '';
+    var sizeSelectHtml = '';
+    if (opts && Array.isArray(opts.pageSizeOptions) && opts.pageSizeOptions.length > 0) {
+      var selectId = String(opts.pageSizeSelectId || 'historyPageSizeSelect');
+      var currentSize = toNum(opts.pageSize, opts.pageSizeOptions[0]);
+      var optionsHtml = '';
+      for (var i = 0; i < opts.pageSizeOptions.length; i++) {
+        var optVal = opts.pageSizeOptions[i];
+        optionsHtml += '<option value="' + esc(optVal) + '"' + (optVal === currentSize ? ' selected' : '') + '>' + esc(optVal) + '</option>';
+      }
+      sizeSelectHtml = (
+        '<div class="ff-page-size-wrap">' +
+          '<label for="' + esc(selectId) + '" class="ff-page-size-label">Tampilkan</label>' +
+          '<select id="' + esc(selectId) + '" class="ff-select ff-page-size-select" data-action="' + esc(opts.pageSizeAction || 'history-page-size') + '" aria-label="Jumlah data per halaman">' +
+            optionsHtml +
+          '</select>' +
+          '<span class="ff-page-size-label">data</span>' +
+        '</div>'
+      );
+    }
     return (
-      '<div class="ff-pagination ff-no-print">' +
-        '<button type="button" class="ff-btn ff-btn-sm ff-btn-outline" data-action="' + esc(actionName) + '" data-page="' + (safePage - 1) + '"' + prevDisabled + '>&larr; Prev</button>' +
-        '<span class="ff-page-info">Hal ' + safePage + ' dari ' + safeTotalPages +
-          ' <span class="ff-muted">(' + safeRows + ' data)</span></span>' +
-        '<button type="button" class="ff-btn ff-btn-sm ff-btn-outline" data-action="' + esc(actionName) + '" data-page="' + (safePage + 1) + '"' + nextDisabled + '>Next &rarr;</button>' +
+      '<div class="ff-pagination ff-no-print' + (sizeSelectHtml ? ' ff-pagination-with-size' : '') + '">' +
+        sizeSelectHtml +
+        '<div class="ff-pagination-nav">' +
+          '<button type="button" class="ff-btn ff-btn-sm ff-btn-outline" data-action="' + esc(actionName) + '" data-page="' + (safePage - 1) + '"' + prevDisabled + '>&larr; Prev</button>' +
+          '<span class="ff-page-info">Hal ' + safePage + ' dari ' + safeTotalPages +
+            ' <span class="ff-muted">(' + safeRows + ' data)</span></span>' +
+          '<button type="button" class="ff-btn ff-btn-sm ff-btn-outline" data-action="' + esc(actionName) + '" data-page="' + (safePage + 1) + '"' + nextDisabled + '>Next &rarr;</button>' +
+        '</div>' +
       '</div>'
     );
   }
@@ -1936,11 +1980,20 @@
       });
     }
     if (pageEl) {
+      var activePageSize = sanitizeHistoryPageSize(
+        (FF.state.riwayatFilter && FF.state.riwayatFilter.page_size) || safeData.page_size
+      );
       pageEl.innerHTML = renderPaginationHtml(
         safeData.page,
         Math.max(1, safeData.total_pages),
         safeData.total_rows,
-        'history-page'
+        'history-page',
+        {
+          pageSize: activePageSize,
+          pageSizeOptions: HISTORY_PAGE_SIZE_OPTIONS,
+          pageSizeSelectId: 'historyPageSizeSelect',
+          pageSizeAction: 'history-page-size'
+        }
       );
     }
   }
@@ -1951,6 +2004,8 @@
     syncHistoryControls(shell);
 
     var filter = FF.state.riwayatFilter;
+    var pageSize = sanitizeHistoryPageSize(filter.page_size);
+    filter.page_size = pageSize;
     var seq = ++historyReqSeq;
     renderHistoryBody(shell, FF.state.riwayatData, true, '');
 
@@ -1963,7 +2018,7 @@
         tipe: filter.tipe || 'ALL',
         q: filter.q || '',
         page: Math.max(1, toNum(filter.page, 1)),
-        page_size: PAGE_SIZE
+        page_size: pageSize
       });
 
       if (seq !== historyReqSeq) return;
@@ -1972,7 +2027,7 @@
         throw new Error((res && res.message) || 'Gagal memuat data riwayat transaksi.');
       }
 
-      var normalized = normalizeTxListPayload(res, filter.page, PAGE_SIZE);
+      var normalized = normalizeTxListPayload(res, filter.page, pageSize);
       FF.state.riwayatData = normalized;
       FF.state.riwayatFilter.page = normalized.page;
       renderHistoryBody(shell, normalized, false, '');
@@ -2090,6 +2145,18 @@
         loadAndRenderHistory(container);
       });
     }
+
+    shell.addEventListener('change', function (ev) {
+      var target = ev.target;
+      if (!target || !shell.contains(target)) return;
+      if (target.id === 'historyPageSizeSelect' || target.getAttribute('data-action') === 'history-page-size') {
+        var nextSize = sanitizeHistoryPageSize(target.value);
+        FF.state.riwayatFilter.page_size = nextSize;
+        FF.state.riwayatFilter.page = 1;
+        persistHistoryPageSize(nextSize);
+        loadAndRenderHistory(container);
+      }
+    });
 
     shell.addEventListener('click', function (ev) {
       var target = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;

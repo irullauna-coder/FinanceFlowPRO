@@ -462,7 +462,8 @@ ${S} .ff-info-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padd
           bulan: bulanQuery,
           tipe: rf.tipe || 'ALL',
           q: rf.q || '',
-          page: rf.page || 1
+          page: rf.page || 1,
+          page_size: [10, 20, 50, 100, 200].includes(Number(rf.page_size)) ? Number(rf.page_size) : 50
         });
         if (txRes && txRes.status === 'ok' && txRes.data) {
           s.riwayatData = txRes.data;

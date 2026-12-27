@@ -646,7 +646,8 @@
       tipe: String(savedFilter.tipe || 'ALL').toUpperCase(),
       periode: String(savedFilter.periode || 'CURRENT').toUpperCase(),
       q: '',
-      page: 1
+      page: 1,
+      page_size: [10, 20, 50, 100, 200].includes(Number(savedFilter.page_size)) ? Number(savedFilter.page_size) : 50
     },
     laporanPage: 1,
 
