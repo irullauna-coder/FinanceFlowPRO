@@ -3,21 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="FinanceFlow PRO Clone (V1.8) — Aplikasi pencatatan dan analisis keuangan pribadi berbasis spreadsheet.">
+  <meta name="description" content="Launa Finance Pro V2.0 — Aplikasi manajemen kekayaan, neraca, portofolio investasi, dan arus kas pribadi berbasis Google Sheets.">
   <meta name="theme-color" content="#f1f5f9" id="metaThemeColor">
-  <title>FinanceFlow PRO Clone (V1.8)</title>
+  <title>Launa Finance Pro V2.0</title>
+  <link rel="manifest" href="manifest.json">
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='800'%3EFF%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='26' font-weight='800'%3ELP%3C/text%3E%3C/svg%3E"
   >
-  <!-- Anti-FOUC: terapkan tema tersimpan sebelum CSS selesai di-render -->
+  <!-- Anti-FOUC: terapkan tema tersimpan sebelum CSS selesai di-render (migrasi otomatis ffpro_* -> launa_ff_*) -->
   <script>
     (function () {
-      var THEME_KEY = 'ffpro_theme_mode';
+      var NEW_KEY = 'launa_ff_theme_mode';
+      var OLD_KEY = 'ffpro_theme_mode';
       var saved = 'light';
       try {
-        var raw = localStorage.getItem(THEME_KEY);
+        var raw = localStorage.getItem(NEW_KEY);
+        if (raw === null) {
+          var legacy = localStorage.getItem(OLD_KEY);
+          if (legacy !== null) {
+            raw = legacy;
+            localStorage.setItem(NEW_KEY, legacy);
+          }
+        }
         if (raw === 'dark' || raw === 'light' || raw === 'auto') {
           saved = raw;
         }
@@ -49,10 +58,10 @@
     <aside id="sidebar" class="ff-sidebar ff-no-print" aria-label="Navigasi utama">
       <div class="ff-sidebar-head">
         <div class="ff-brand">
-          <span class="ff-brand-mark" aria-hidden="true">FF</span>
+          <span class="ff-brand-mark" aria-hidden="true">LP</span>
           <div class="ff-brand-text">
-            <span class="ff-brand-name">FinanceFlow</span>
-            <span class="ff-brand-ver" id="sidebarAppVersion">PRO Clone · V1.8</span>
+            <span class="ff-brand-name">Launa Finance Pro</span>
+            <span class="ff-brand-ver" id="sidebarAppVersion">V2.0</span>
           </div>
         </div>
         <button
@@ -66,7 +75,7 @@
 
       <div class="ff-sidebar-user">
         <div>
-          <div class="ff-sidebar-hello">Halo, FinanceFlow</div>
+          <div class="ff-sidebar-hello">Halo, Launa Finance Pro</div>
           <div class="ff-sidebar-date" id="sidebarTimezone">WITA</div>
         </div>
         <span class="ff-mode-chip is-demo" id="sidebarModeChip">DEMO</span>
@@ -251,7 +260,7 @@
 
         <!-- Loading Awal Bootstrap -->
         <div id="appBootLoader" class="ff-loading-state" role="status" aria-live="polite">
-          <p>Memuat FinanceFlow PRO Clone (V1.8)...</p>
+          <p>Memuat Launa Finance Pro V2.0...</p>
         </div>
 
         <!-- 10 Kontainer .ff-view Wajib -->
@@ -382,6 +391,7 @@
   <script src="js/core.js"></script>
   <script src="js/charts-dashboard.js"></script>
   <script src="js/views-modules.js"></script>
+  <script src="js/portfolio-v2.js"></script>
   <script src="js/crud-tx-akun.js"></script>
   <script src="js/crud-modules-settings.js"></script>
 
@@ -448,7 +458,7 @@
         if (ff && ff.STORAGE_KEYS && ff.STORAGE_KEYS.THEME_MODE) {
           return ff.STORAGE_KEYS.THEME_MODE;
         }
-        return 'ffpro_theme_mode';
+        return 'launa_ff_theme_mode';
       }
 
       function readStoredThemeMode() {

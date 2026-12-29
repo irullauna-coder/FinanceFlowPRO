@@ -1,9 +1,9 @@
 /**
- * FinanceFlow PRO Clone — ULTIMATE OS V1.8
- * File   : js/core.js (Tahap 3.1 — Core, Helpers, Demo Seed, State & API Client)
+ * Launa Finance Pro V2.0
+ * File   : js/core.js — Core, Helpers, Demo Seed, State & API Client
  * Shared : window.FF
  * Zona   : Asia/Makassar (WITA / UTC+8)
- * Catatan: Tidak menyuntikkan CSS global (.ff-btn, dll.) — seluruh gaya dipusatkan di css/styles.css.
+ * Catatan: Namespace internal window.FF dipertahankan untuk kompatibilitas lintas modul.
  */
 (function (global) {
   'use strict';
@@ -11,21 +11,34 @@
   const FF = (global.FF = global.FF || {});
 
   /* =========================================================================
-   * 1. KONSTANTA & STORAGE HELPERS (TUNGGAL, PREFIX ffpro_*)
+   * 1. KONSTANTA & STORAGE HELPERS (MIGRASI OTOMATIS ffpro_* -> launa_ff_*)
    * ========================================================================= */
-  FF.VERSION = 'V1.8';
+  FF.BRAND = 'Launa Finance Pro';
+  FF.BRAND_FULL = 'Launa Finance Pro V2.0';
+  FF.VERSION = 'V2.0';
   FF.TIMEZONE = 'Asia/Makassar';
   FF.REQUEST_TIMEOUT_MS = 25000;
   FF.DEMO_MONTH = '2026-08';
   FF.DEMO_REF_DATE = '2026-08-31';
 
   FF.STORAGE_KEYS = Object.freeze({
-    API_URL: 'ffpro_api_url',
-    API_TOKEN: 'ffpro_api_token',
-    THEME_MODE: 'ffpro_theme_mode',
-    HIDE_BALANCES: 'ffpro_hide_balances',
-    PENDING_DRAFTS: 'ffpro_pending_drafts',
-    FILTER_STATE: 'ffpro_filter_state'
+    API_URL: 'launa_ff_api_url',
+    API_TOKEN: 'launa_ff_api_token',
+    THEME_MODE: 'launa_ff_theme_mode',
+    HIDE_BALANCES: 'launa_ff_hide_balances',
+    PENDING_DRAFTS: 'launa_ff_pending_drafts',
+    FILTER_STATE: 'launa_ff_filter_state',
+    INVEST_UI: 'launa_ff_invest_ui'
+  });
+
+  // Pemetaan migrasi baca-fallback dari key lama (ffpro_*) agar kredensial user tetap aman
+  const LEGACY_STORAGE_KEYS = Object.freeze({
+    launa_ff_api_url: 'ffpro_api_url',
+    launa_ff_api_token: 'ffpro_api_token',
+    launa_ff_theme_mode: 'ffpro_theme_mode',
+    launa_ff_hide_balances: 'ffpro_hide_balances',
+    launa_ff_pending_drafts: 'ffpro_pending_drafts',
+    launa_ff_filter_state: 'ffpro_filter_state'
   });
 
   const MONTH_NAMES_ID = [
@@ -42,7 +55,14 @@
 
   FF.storageGet = function (key, fallback) {
     try {
-      const val = global.localStorage.getItem(key);
+      let val = global.localStorage.getItem(key);
+      if (val === null && LEGACY_STORAGE_KEYS[key]) {
+        const legacyVal = global.localStorage.getItem(LEGACY_STORAGE_KEYS[key]);
+        if (legacyVal !== null) {
+          val = legacyVal;
+          global.localStorage.setItem(key, legacyVal);
+        }
+      }
       return val === null ? (fallback === undefined ? null : fallback) : val;
     } catch (_err) {
       return fallback === undefined ? null : fallback;
@@ -459,7 +479,7 @@
   };
 
   /* =========================================================================
-   * 3. DEMO SEED LENGKAP AGUSTUS 2026 (EXACT MATCH FINANCEFLOW PRO V1.8)
+   * 3. DEMO SEED LENGKAP AGUSTUS 2026 (LAUNA FINANCE PRO V2.0)
    *    - Tidak ada token asli / kredensial sensitif
    *    - Semua baris transfer tetap Tipe 'Expense' / 'Income' + Kategori 'Transfer'
    *    - Sisa_Hari tagihan_rutin dihitung dinamis dari FF.DEMO_REF_DATE
@@ -543,14 +563,109 @@
       { bulan: '2026-08', label: "Ags '26", income: 15000000, expense: 10379000, net: 4621000 }
     ],
     pengaturan_app: [
-      { Key: 'NAMA_SAPAAN',         Value: 'Boss!',         Keterangan: 'Nama panggilan di header sapaan' },
-      { Key: 'TARGET_SKOR_HEALTHY', Value: '85',            Keterangan: 'Ambang minimal skor Healthy' },
-      { Key: 'TARGET_SKOR_WARNING', Value: '60',            Keterangan: 'Ambang minimal skor Warning' },
-      { Key: 'DEFAULT_BULAN_AKTIF', Value: '2026-08',       Keterangan: 'Bulan default Rekap_Dashboard!B2' },
-      { Key: 'MODE_TAMPILAN',       Value: 'light',         Keterangan: 'Tema default (light/dark)' },
-      { Key: 'TIMEZONE',            Value: 'Asia/Makassar', Keterangan: 'Zona waktu aplikasi (WITA / UTC+8)' },
-      { Key: 'CURRENCY',            Value: 'IDR',           Keterangan: 'Mata uang tampilan' },
-      { Key: 'VERSI_APP',           Value: 'V1.8',          Keterangan: 'Versi FinanceFlow PRO Clone' }
+      { Key: 'NAMA_SAPAAN',             Value: 'Boss!',                  Keterangan: 'Nama panggilan di header sapaan' },
+      { Key: 'TARGET_SKOR_HEALTHY',     Value: '85',                     Keterangan: 'Ambang minimal skor Healthy' },
+      { Key: 'TARGET_SKOR_WARNING',     Value: '60',                     Keterangan: 'Ambang minimal skor Warning' },
+      { Key: 'DEFAULT_BULAN_AKTIF',     Value: '2026-08',                Keterangan: 'Bulan default Rekap_Dashboard!B2' },
+      { Key: 'MODE_TAMPILAN',           Value: 'light',                  Keterangan: 'Tema default (light/dark)' },
+      { Key: 'TIMEZONE',                Value: 'Asia/Makassar',          Keterangan: 'Zona waktu aplikasi (WITA / UTC+8)' },
+      { Key: 'CURRENCY',                Value: 'IDR',                    Keterangan: 'Mata uang tampilan' },
+      { Key: 'VERSI_APP',               Value: 'Launa Finance Pro V2.0', Keterangan: 'Versi Launa Finance Pro' },
+      { Key: 'TARGET_ALOKASI_KAS_PCT',  Value: '20',                     Keterangan: 'Target alokasi Kas Cair (%)' },
+      { Key: 'TARGET_ALOKASI_YIELD_PCT',Value: '70',                     Keterangan: 'Target alokasi Aset Arus Kas / Yield (%)' },
+      { Key: 'TARGET_ALOKASI_EMAS_PCT', Value: '10',                     Keterangan: 'Target alokasi Emas / Non-Yield (%)' },
+      { Key: 'ASUMSI_YIELD_BERSIH_PCT', Value: '6',                      Keterangan: 'Asumsi yield bersih tahunan untuk Target Aset FF (%)' }
+    ],
+    // Dataset Demo Neraca & Investasi V2.0 (terekonsiliasi 100%, selisih = 0)
+    demo_balance_sheet: {
+      kas_cair: 15000000,
+      cc_used: 2000000,
+      cc_due_day: '10',
+      income_aktif: 17965500,
+      expense_rutin_hidup: 16351961
+    },
+    demo_portofolio_investasi: [
+      {
+        ID_Aset: 'AST-DEMO-01',
+        Nama_Aset: 'RDPU Pasar Uang',
+        Jenis: 'Reksadana',
+        Kelas_Aset: 'RDPU',
+        Platform: 'Bibit',
+        Tipe_Cashflow: 'Akumulasi NAB',
+        Unit: 10000,
+        Harga_Beli_Rata: 1440,
+        Harga_Sekarang: 1500,
+        Modal_Beli: 14400000,
+        Nilai_Saat_Ini: 15000000,
+        Gain_Loss: 600000,
+        Gain_Loss_Pct: 4.2,
+        Est_Yield_Bln_Net: 55000,
+        Likuiditas: 'Cair',
+        Tgl_Update: '2026-12-28',
+        Status: 'ACTIVE'
+      },
+      {
+        ID_Aset: 'AST-DEMO-02',
+        Nama_Aset: 'Saham / SBN Produktif',
+        Jenis: 'Obligasi',
+        Kelas_Aset: 'SBN/Obligasi',
+        Platform: 'Stockbit',
+        Tipe_Cashflow: 'Yield Tunai',
+        Unit: 10000,
+        Harga_Beli_Rata: 1400,
+        Harga_Sekarang: 1500,
+        Modal_Beli: 14000000,
+        Nilai_Saat_Ini: 15000000,
+        Gain_Loss: 1000000,
+        Gain_Loss_Pct: 7.1,
+        Est_Yield_Bln_Net: 120000,
+        Likuiditas: 'Menengah',
+        Tgl_Update: '2026-12-28',
+        Status: 'ACTIVE'
+      },
+      {
+        ID_Aset: 'AST-DEMO-03',
+        Nama_Aset: 'Emas Antam (LM)',
+        Jenis: 'Emas',
+        Kelas_Aset: 'Emas/LM',
+        Platform: 'Pegadaian',
+        Tipe_Cashflow: 'Non-Yield',
+        Unit: 2.5,
+        Harga_Beli_Rata: 1850000,
+        Harga_Sekarang: 2000000,
+        Modal_Beli: 4625000,
+        Nilai_Saat_Ini: 5000000,
+        Gain_Loss: 375000,
+        Gain_Loss_Pct: 8.1,
+        Est_Yield_Bln_Net: 0,
+        Likuiditas: 'Menengah',
+        Tgl_Update: '2026-11-10',
+        Status: 'ACTIVE'
+      }
+    ],
+    demo_liabilitas: [
+      {
+        ID_Liabilitas: 'LIA-DEMO-01',
+        Nama: 'Cicilan Motor',
+        Kategori: 'Kredit_Kendaraan',
+        Pokok_Awal: 20000000,
+        Sisa_Pokok: 8000000,
+        Cicilan_Bulanan: 1000000,
+        Bunga_Pct_Thn: 12,
+        Tenor_Sisa_Bln: 9,
+        Tgl_Jatuh_Tempo: '15',
+        ID_Tagihan_Rutin: '',
+        Status: 'ACTIVE',
+        Updated_At: '2026-12-28 10:00:00'
+      }
+    ],
+    demo_snapshots: [
+      { Periode: '2026-07', Tgl_Rekam: '2026-07-31', Kas_Cair: 8000000,  Invest_Yield: 16000000, Invest_NonYield: 4000000, Liab_CC: 2000000, Liab_Cicilan: 13000000, Total_Aset: 28000000, Total_Liabilitas: 15000000, Net_Worth: 13000000, Income_Aktif: 17965500, Income_Pasif: 95000,  Expense_Rutin: 16800000, DTA_Pct: 53.6, FF_Ratio_Pct: 0.57 },
+      { Periode: '2026-08', Tgl_Rekam: '2026-08-31', Kas_Cair: 9000000,  Invest_Yield: 19000000, Invest_NonYield: 4000000, Liab_CC: 2000000, Liab_Cicilan: 12000000, Total_Aset: 32000000, Total_Liabilitas: 14000000, Net_Worth: 18000000, Income_Aktif: 17965500, Income_Pasif: 110000, Expense_Rutin: 16900000, DTA_Pct: 43.8, FF_Ratio_Pct: 0.65 },
+      { Periode: '2026-09', Tgl_Rekam: '2026-09-30', Kas_Cair: 10000000, Invest_Yield: 22000000, Invest_NonYield: 4000000, Liab_CC: 2000000, Liab_Cicilan: 11000000, Total_Aset: 36000000, Total_Liabilitas: 13000000, Net_Worth: 23000000, Income_Aktif: 17965500, Income_Pasif: 125000, Expense_Rutin: 17050000, DTA_Pct: 36.1, FF_Ratio_Pct: 0.73 },
+      { Periode: '2026-10', Tgl_Rekam: '2026-10-31', Kas_Cair: 11000000, Invest_Yield: 24000000, Invest_NonYield: 5000000, Liab_CC: 2000000, Liab_Cicilan: 10000000, Total_Aset: 40000000, Total_Liabilitas: 12000000, Net_Worth: 28000000, Income_Aktif: 17965500, Income_Pasif: 140000, Expense_Rutin: 17150000, DTA_Pct: 30.0, FF_Ratio_Pct: 0.82 },
+      { Periode: '2026-11', Tgl_Rekam: '2026-11-30', Kas_Cair: 13000000, Invest_Yield: 27000000, Invest_NonYield: 5000000, Liab_CC: 2000000, Liab_Cicilan: 9000000,  Total_Aset: 45000000, Total_Liabilitas: 11000000, Net_Worth: 34000000, Income_Aktif: 17965500, Income_Pasif: 155000, Expense_Rutin: 17250000, DTA_Pct: 24.4, FF_Ratio_Pct: 0.90 },
+      { Periode: '2026-12', Tgl_Rekam: '2026-12-29', Kas_Cair: 15000000, Invest_Yield: 30000000, Invest_NonYield: 5000000, Liab_CC: 2000000, Liab_Cicilan: 8000000,  Total_Aset: 50000000, Total_Liabilitas: 10000000, Net_Worth: 40000000, Income_Aktif: 17965500, Income_Pasif: 175000, Expense_Rutin: 17351961, DTA_Pct: 20.0, FF_Ratio_Pct: 1.01 }
     ]
   });
 
@@ -660,6 +775,9 @@
     log_mutasi_goal: [],
     tagihan_rutin: [],
     portofolio_investasi: [],
+    liabilitas: [],
+    snapshots: [],
+    balance_sheet_summary: null,
     budgeting_bulanan: [],
     pengaturan_app: [],
 
@@ -866,7 +984,9 @@
     FF.state.goals_tabungan = cloneData(FF.DEMO_SEED.goals_tabungan);
     FF.state.log_mutasi_goal = cloneData(FF.DEMO_SEED.log_mutasi_goal);
     FF.state.tagihan_rutin = cloneData(FF.DEMO_SEED.tagihan_rutin);
-    FF.state.portofolio_investasi = cloneData(FF.DEMO_SEED.portofolio_investasi);
+    FF.state.portofolio_investasi = cloneData(FF.DEMO_SEED.demo_portofolio_investasi || FF.DEMO_SEED.portofolio_investasi || []);
+    FF.state.liabilitas = cloneData(FF.DEMO_SEED.demo_liabilitas || []);
+    FF.state.snapshots = cloneData(FF.DEMO_SEED.demo_snapshots || []);
     FF.state.budgeting_bulanan = cloneData(FF.DEMO_SEED.budgeting_bulanan);
     FF.state.pengaturan_app = cloneData(FF.DEMO_SEED.pengaturan_app);
 
@@ -1205,6 +1325,9 @@
     FF.state.log_mutasi_goal = Array.isArray(d.log_mutasi_goal) ? d.log_mutasi_goal : [];
     FF.state.tagihan_rutin = Array.isArray(d.tagihan_rutin) ? d.tagihan_rutin : [];
     FF.state.portofolio_investasi = Array.isArray(d.portofolio_investasi) ? d.portofolio_investasi : [];
+    FF.state.liabilitas = Array.isArray(d.liabilitas) ? d.liabilitas : [];
+    FF.state.snapshots = Array.isArray(d.snapshots) ? d.snapshots : [];
+    FF.state.balance_sheet_summary = (d.balance_sheet_summary && typeof d.balance_sheet_summary === 'object') ? d.balance_sheet_summary : null;
     FF.state.budgeting_bulanan = Array.isArray(d.budgeting_bulanan) ? d.budgeting_bulanan : [];
     FF.state.pengaturan_app = Array.isArray(d.pengaturan_app)
       ? d.pengaturan_app
@@ -1317,7 +1440,7 @@
   };
 
   /* =========================================================================
-   * 7. ANTREAN OFFLINE (ffpro_pending_drafts — REDACTED & BEBAS TOKEN)
+   * 7. ANTREAN OFFLINE (launa_ff_pending_drafts — REDACTED & BEBAS TOKEN)
    * ========================================================================= */
   FF.getPendingDrafts = function () {
     const arr = FF.storageGetJSON(FF.STORAGE_KEYS.PENDING_DRAFTS, []);
@@ -2134,40 +2257,142 @@
       return finish('Tagihan dihapus (Demo).', { ID_Tagihan: b.ID_Tagihan });
     }
 
-    if (act === 'CREATE_INVEST' || act === 'CREATE_ASSET') {
+    if (act === 'CREATE_INVEST' || act === 'CREATE_ASSET' || (act === 'SAVE_ASSET' && !p.ID_Aset)) {
+      const jenis = String(p.Jenis || 'Lainnya');
+      const unit = FF.safeNum(p.Unit, 0);
+      const hBeli = FF.safeNum(p.Harga_Beli_Rata, 0);
+      const hSk = FF.safeNum(p.Harga_Sekarang, 0);
       const ast = {
-        ID_Aset: genDemoId('AST'), Nama_Aset: String(p.Nama_Aset || '').trim(),
-        Jenis: String(p.Jenis || 'Lainnya'), Unit: FF.safeNum(p.Unit, 0),
-        Harga_Beli_Rata: FF.safeNum(p.Harga_Beli_Rata, 0), Harga_Sekarang: FF.safeNum(p.Harga_Sekarang, 0),
-        Status: 'ACTIVE', Nilai_Saat_Ini: 0, Modal_Beli: 0, Gain_Loss: 0, Gain_Loss_Pct: 0
+        ID_Aset: genDemoId('AST'),
+        Nama_Aset: String(p.Nama_Aset || '').trim(),
+        Jenis: jenis,
+        Kelas_Aset: String(p.Kelas_Aset || '').trim() || (jenis === 'Emas' ? 'Emas/LM' : (jenis === 'Reksadana' ? 'RDPU' : (jenis === 'Obligasi' ? 'SBN/Obligasi' : jenis))),
+        Platform: String(p.Platform || '').trim(),
+        Tipe_Cashflow: String(p.Tipe_Cashflow || '').trim() || (jenis === 'Emas' || jenis === 'Kripto' ? 'Non-Yield' : (jenis === 'Reksadana' ? 'Akumulasi NAB' : 'Yield Tunai')),
+        Unit: unit,
+        Harga_Beli_Rata: hBeli,
+        Harga_Sekarang: hSk,
+        Est_Yield_Bln_Net: Math.max(0, Math.round(FF.safeNum(p.Est_Yield_Bln_Net, 0))),
+        Likuiditas: String(p.Likuiditas || 'Menengah').trim(),
+        Tgl_Update: String(p.Tgl_Update || FF.todayWita()).trim(),
+        Status: String(p.Status || 'ACTIVE').trim().toUpperCase(),
+        Nilai_Saat_Ini: unit * hSk,
+        Modal_Beli: unit * hBeli,
+        Gain_Loss: (unit * hSk) - (unit * hBeli),
+        Gain_Loss_Pct: (unit * hBeli) > 0 ? Number((((unit * hSk) - (unit * hBeli)) / (unit * hBeli) * 100).toFixed(1)) : 0
       };
       st.portofolio_investasi.push(ast);
       return finish('Aset investasi ditambahkan (Demo).', ast);
     }
 
-    if (act === 'UPDATE_INVEST' || act === 'UPDATE_ASSET') {
-      const ast = (st.portofolio_investasi || []).find(function (x) { return FF.isActiveRecord(x) && String(x.ID_Aset) === String(p.ID_Aset || ''); });
+    if (act === 'UPDATE_INVEST' || act === 'UPDATE_ASSET' || (act === 'SAVE_ASSET' && p.ID_Aset)) {
+      const ast = (st.portofolio_investasi || []).find(function (x) { return String(x.Status || '').toUpperCase() !== 'DELETED' && String(x.ID_Aset) === String(p.ID_Aset || ''); });
       if (!ast) return fail('NOT_FOUND', 'Aset tidak ditemukan.');
       if (p.Nama_Aset !== undefined) ast.Nama_Aset = String(p.Nama_Aset).trim();
       if (p.Jenis !== undefined) ast.Jenis = String(p.Jenis).trim();
+      if (p.Kelas_Aset !== undefined) ast.Kelas_Aset = String(p.Kelas_Aset).trim();
+      if (p.Platform !== undefined) ast.Platform = String(p.Platform).trim();
+      if (p.Tipe_Cashflow !== undefined) ast.Tipe_Cashflow = String(p.Tipe_Cashflow).trim();
+      if (p.Likuiditas !== undefined) ast.Likuiditas = String(p.Likuiditas).trim();
       if (p.Unit !== undefined && p.Unit !== '') ast.Unit = FF.safeNum(p.Unit, ast.Unit);
       if (p.Harga_Beli_Rata !== undefined && p.Harga_Beli_Rata !== '') ast.Harga_Beli_Rata = FF.safeNum(p.Harga_Beli_Rata, ast.Harga_Beli_Rata);
       if (p.Harga_Sekarang !== undefined && p.Harga_Sekarang !== '') ast.Harga_Sekarang = FF.safeNum(p.Harga_Sekarang, ast.Harga_Sekarang);
+      if (p.Est_Yield_Bln_Net !== undefined && p.Est_Yield_Bln_Net !== '') ast.Est_Yield_Bln_Net = Math.max(0, Math.round(FF.safeNum(p.Est_Yield_Bln_Net, 0)));
+      if (p.Status !== undefined) ast.Status = String(p.Status).trim().toUpperCase();
+      ast.Tgl_Update = String(p.Tgl_Update || FF.todayWita()).trim();
       return finish('Aset diperbarui (Demo).', ast);
     }
 
-    if (act === 'UPDATE_INVEST_PRICE') {
-      const ast = (st.portofolio_investasi || []).find(function (x) { return FF.isActiveRecord(x) && String(x.ID_Aset) === String(p.ID_Aset || ''); });
+    if (act === 'UPDATE_INVEST_PRICE' || act === 'QUICK_UPDATE_ASSET_PRICE') {
+      const ast = (st.portofolio_investasi || []).find(function (x) { return String(x.Status || '').toUpperCase() !== 'DELETED' && String(x.ID_Aset) === String(p.ID_Aset || ''); });
       if (!ast) return fail('NOT_FOUND', 'Aset tidak ditemukan.');
       ast.Harga_Sekarang = FF.safeNum(p.Harga_Sekarang, ast.Harga_Sekarang);
-      return finish('Harga aset diperbarui (Demo).', ast);
+      if (p.Unit !== undefined && p.Unit !== '') ast.Unit = FF.safeNum(p.Unit, ast.Unit);
+      if (p.Est_Yield_Bln_Net !== undefined && p.Est_Yield_Bln_Net !== '') ast.Est_Yield_Bln_Net = Math.max(0, Math.round(FF.safeNum(p.Est_Yield_Bln_Net, 0)));
+      ast.Tgl_Update = String(p.Tgl_Update || FF.todayWita()).trim();
+      return finish('Harga & data aset diperbarui (Demo).', ast);
     }
 
     if (act === 'DELETE_INVEST' || act === 'DELETE_ASSET') {
-      const ast = (st.portofolio_investasi || []).find(function (x) { return FF.isActiveRecord(x) && String(x.ID_Aset) === String(p.ID_Aset || ''); });
+      const ast = (st.portofolio_investasi || []).find(function (x) { return String(x.Status || '').toUpperCase() !== 'DELETED' && String(x.ID_Aset) === String(p.ID_Aset || ''); });
       if (!ast) return fail('NOT_FOUND', 'Aset tidak ditemukan.');
       ast.Status = 'DELETED';
       return finish('Aset dihapus (Demo).', { ID_Aset: ast.ID_Aset });
+    }
+
+    if (act === 'SAVE_LIABILITY') {
+      if (!Array.isArray(st.liabilitas)) st.liabilitas = [];
+      let row = p.ID_Liabilitas
+        ? st.liabilitas.find(function (x) { return String(x.ID_Liabilitas) === String(p.ID_Liabilitas) && String(x.Status || '').toUpperCase() !== 'DELETED'; })
+        : null;
+      const pokokAwal = Math.max(0, Math.round(FF.safeNum(p.Pokok_Awal, row ? row.Pokok_Awal : 0)));
+      const sisaPokok = Math.max(0, Math.round(FF.safeNum(p.Sisa_Pokok, row ? row.Sisa_Pokok : pokokAwal)));
+      const status = sisaPokok <= 0 ? 'LUNAS' : String(p.Status || (row ? row.Status : 'ACTIVE')).toUpperCase();
+      if (row) {
+        row.Nama = String(p.Nama !== undefined ? p.Nama : row.Nama).trim();
+        row.Kategori = String(p.Kategori !== undefined ? p.Kategori : row.Kategori).trim();
+        row.Pokok_Awal = pokokAwal;
+        row.Sisa_Pokok = sisaPokok;
+        row.Cicilan_Bulanan = Math.max(0, Math.round(FF.safeNum(p.Cicilan_Bulanan, row.Cicilan_Bulanan)));
+        row.Bunga_Pct_Thn = Math.max(0, FF.safeNum(p.Bunga_Pct_Thn, row.Bunga_Pct_Thn));
+        row.Tenor_Sisa_Bln = Math.max(0, Math.round(FF.safeNum(p.Tenor_Sisa_Bln, row.Tenor_Sisa_Bln)));
+        row.Tgl_Jatuh_Tempo = String(p.Tgl_Jatuh_Tempo !== undefined ? p.Tgl_Jatuh_Tempo : row.Tgl_Jatuh_Tempo).trim();
+        row.Status = status;
+        row.Updated_At = FF.nowTimestampWita ? FF.nowTimestampWita() : FF.todayWita();
+        return finish('Liabilitas diperbarui (Demo).', row);
+      }
+      row = {
+        ID_Liabilitas: genDemoId('LIA'),
+        Nama: String(p.Nama || '').trim(),
+        Kategori: String(p.Kategori || 'Lainnya').trim(),
+        Pokok_Awal: pokokAwal,
+        Sisa_Pokok: sisaPokok,
+        Cicilan_Bulanan: Math.max(0, Math.round(FF.safeNum(p.Cicilan_Bulanan, 0))),
+        Bunga_Pct_Thn: Math.max(0, FF.safeNum(p.Bunga_Pct_Thn, 0)),
+        Tenor_Sisa_Bln: Math.max(0, Math.round(FF.safeNum(p.Tenor_Sisa_Bln, 0))),
+        Tgl_Jatuh_Tempo: String(p.Tgl_Jatuh_Tempo || '15').trim(),
+        ID_Tagihan_Rutin: String(p.ID_Tagihan_Rutin || '').trim(),
+        Status: status,
+        Updated_At: FF.todayWita()
+      };
+      st.liabilitas.push(row);
+      return finish('Liabilitas ditambahkan (Demo).', row);
+    }
+
+    if (act === 'DELETE_LIABILITY') {
+      const row = (st.liabilitas || []).find(function (x) { return String(x.ID_Liabilitas) === String(p.ID_Liabilitas || ''); });
+      if (!row) return fail('NOT_FOUND', 'Liabilitas tidak ditemukan.');
+      row.Status = 'DELETED';
+      return finish('Liabilitas dihapus (Demo).', { ID_Liabilitas: row.ID_Liabilitas });
+    }
+
+    if (act === 'SAVE_SNAPSHOT') {
+      if (!Array.isArray(st.snapshots)) st.snapshots = [];
+      const sum = typeof FF.computeBalanceSheetSummary === 'function' ? FF.computeBalanceSheetSummary() : null;
+      if (!sum) return fail('VALIDATION', 'Ringkasan neraca belum tersedia.');
+      const periode = String(p.Periode || sum.Periode || FF.todayWita().slice(0, 7)).trim();
+      const snap = {
+        Periode: periode,
+        Tgl_Rekam: FF.todayWita(),
+        Kas_Cair: sum.Kas_Cair,
+        Invest_Yield: sum.Invest_Yield,
+        Invest_NonYield: sum.Invest_NonYield,
+        Liab_CC: sum.Liab_CC,
+        Liab_Cicilan: sum.Liab_Cicilan,
+        Total_Aset: sum.Total_Aset,
+        Total_Liabilitas: sum.Total_Liabilitas,
+        Net_Worth: sum.Net_Worth,
+        Income_Aktif: sum.Income_Aktif,
+        Income_Pasif: sum.Income_Pasif,
+        Expense_Rutin: sum.Expense_Total,
+        DTA_Pct: sum.DTA_Pct,
+        FF_Ratio_Pct: sum.FF_Ratio_Pct
+      };
+      const idx = st.snapshots.findIndex(function (x) { return String(x.Periode) === periode; });
+      if (idx >= 0) st.snapshots[idx] = snap;
+      else st.snapshots.push(snap);
+      st.snapshots.sort(function (a, b) { return a.Periode < b.Periode ? -1 : (a.Periode > b.Periode ? 1 : 0); });
+      return finish(idx >= 0 ? 'Snapshot ' + periode + ' diperbarui (Demo).' : 'Snapshot ' + periode + ' disimpan (Demo).', { snapshot: snap, upserted: idx >= 0 });
     }
 
     if (act === 'UPSERT_BUDGET') {
@@ -2232,6 +2457,177 @@
     }
 
     return fail('VALIDATION', 'Aksi demo tidak dikenali: ' + act);
+  };
+
+  /* =========================================================================
+   * 9. HELPER KANONIS NERACA & PORTOFOLIO V2.0 (ANTI-DOUBLE-COUNT)
+   * ========================================================================= */
+  FF.isAssetActive = function (item) {
+    if (!item) return false;
+    const s = String(item.Status || 'ACTIVE').trim().toUpperCase();
+    return s === 'ACTIVE' || s === 'AKTIF';
+  };
+
+  FF.inferAssetCashflow = function (jenis, kelas) {
+    const j = String(jenis || '').toLowerCase();
+    const k = String(kelas || '').toLowerCase();
+    if (j.indexOf('emas') !== -1 || k.indexOf('emas') !== -1 || j.indexOf('kripto') !== -1 || k.indexOf('kripto') !== -1) {
+      return 'Non-Yield';
+    }
+    if (j.indexOf('reksadana') !== -1 || k.indexOf('rdpu') !== -1) {
+      return 'Akumulasi NAB';
+    }
+    if (j.indexOf('obligasi') !== -1 || k.indexOf('sbn') !== -1 || j.indexOf('deposito') !== -1 || k.indexOf('deposito') !== -1 || j.indexOf('saham') !== -1) {
+      return 'Yield Tunai';
+    }
+    return 'Non-Yield';
+  };
+
+  FF.getSettingValue = function (key, fallback) {
+    const list = FF.state.pengaturan_app;
+    const target = String(key || '').toLowerCase();
+    if (Array.isArray(list)) {
+      const hit = list.find(function (r) { return r && String(r.Key || '').trim().toLowerCase() === target; });
+      if (hit && hit.Value !== undefined && hit.Value !== null && String(hit.Value).trim() !== '') {
+        return String(hit.Value).trim();
+      }
+    } else if (list && typeof list === 'object') {
+      for (const k of Object.keys(list)) {
+        if (k.toLowerCase() === target && list[k] !== undefined && list[k] !== null && String(list[k]).trim() !== '') {
+          return String(list[k]).trim();
+        }
+      }
+    }
+    return fallback;
+  };
+
+  /**
+   * Menghitung ringkasan Neraca & Arus Kas kanonis (Demo Mode & Live Mode).
+   * DILARANG menjumlahkan Tagihan_Rutin (Pending) ke Total_Liabilitas.
+   */
+  FF.computeBalanceSheetSummary = function (overrideOpts) {
+    const st = FF.state || {};
+    const isDemo = st.mode === 'demo' && !(overrideOpts && overrideOpts.forceLive);
+    const demoBs = (FF.DEMO_SEED && FF.DEMO_SEED.demo_balance_sheet) || {};
+
+    // 1. Kas Cair & CC
+    let kasCair = 0;
+    let liabCc = 0;
+    if (overrideOpts && typeof overrideOpts.kas_cair === 'number') {
+      kasCair = overrideOpts.kas_cair;
+      liabCc = Math.max(0, FF.safeNum(overrideOpts.liab_cc, 0));
+    } else if (isDemo) {
+      kasCair = FF.safeNum(demoBs.kas_cair, 15000000);
+      liabCc = Math.max(0, FF.safeNum(demoBs.cc_used, 2000000));
+    } else {
+      (st.master_akun || []).forEach(function (a) {
+        if (!FF.isActiveRecord(a)) return;
+        const saldo = FF.safeNum(a.Saldo_Saat_Ini, 0);
+        if (String(a.Tipe || '').trim() === 'Kartu Kredit') {
+          if (saldo < 0) liabCc += Math.abs(saldo);
+        } else {
+          kasCair += saldo;
+        }
+      });
+    }
+
+    // 2. Portofolio Investasi (Yield vs Non-Yield)
+    let investYield = 0;
+    let investNonYield = 0;
+    let totalModal = 0;
+    let totalYieldBln = 0;
+    const assets = (overrideOpts && Array.isArray(overrideOpts.assets)) ? overrideOpts.assets : (st.portofolio_investasi || []);
+    assets.forEach(function (p) {
+      if (!FF.isAssetActive(p)) return;
+      const unit = FF.safeNum(p.Unit, 0);
+      const hBeli = FF.safeNum(p.Harga_Beli_Rata, 0);
+      const hSk = FF.safeNum(p.Harga_Sekarang, 0);
+      const nilai = (unit > 0 && hSk >= 0) ? (unit * hSk) : FF.safeNum(p.Nilai_Saat_Ini, 0);
+      const modal = (unit > 0 && hBeli >= 0) ? (unit * hBeli) : FF.safeNum(p.Modal_Beli, 0);
+      const cf = String(p.Tipe_Cashflow || '').trim() || FF.inferAssetCashflow(p.Jenis, p.Kelas_Aset);
+      if (cf === 'Non-Yield') {
+        investNonYield += nilai;
+      } else {
+        investYield += nilai;
+      }
+      totalModal += modal;
+      totalYieldBln += Math.max(0, FF.safeNum(p.Est_Yield_Bln_Net, 0));
+    });
+
+    // 3. Liabilitas (Cicilan / Utang aktif di Daftar_Liabilitas)
+    let liabCicilan = 0;
+    let totalCicilanBln = 0;
+    const liabs = (overrideOpts && Array.isArray(overrideOpts.liabilitas)) ? overrideOpts.liabilitas : (st.liabilitas || []);
+    liabs.forEach(function (l) {
+      if (!l || String(l.Status || '').trim().toUpperCase() !== 'ACTIVE') return;
+      liabCicilan += Math.max(0, FF.safeNum(l.Sisa_Pokok, 0));
+      totalCicilanBln += Math.max(0, FF.safeNum(l.Cicilan_Bulanan, 0));
+    });
+
+    const totalAset = Math.round(kasCair + investYield + investNonYield);
+    const totalLiabilitas = Math.round(liabCc + liabCicilan);
+    const netWorth = Math.round(totalAset - totalLiabilitas);
+    const totalInvest = Math.round(investYield + investNonYield);
+    const totalGainLoss = Math.round(totalInvest - totalModal);
+    const totalGainLossPct = totalModal > 0 ? Number(((totalGainLoss / totalModal) * 100).toFixed(1)) : 0;
+
+    // 4. Cashflow & Rekonsiliasi (Income_Aktif + Income_Pasif === Expense_Total + Surplus)
+    let incomeAktif = 0;
+    let expenseRutin = 0;
+    if (overrideOpts && typeof overrideOpts.income_aktif === 'number') {
+      incomeAktif = overrideOpts.income_aktif;
+      expenseRutin = FF.safeNum(overrideOpts.expense_total, 0);
+    } else if (isDemo) {
+      incomeAktif = FF.safeNum(demoBs.income_aktif, 17965500);
+      expenseRutin = FF.safeNum(demoBs.expense_rutin_hidup, 16351961) + totalCicilanBln;
+    } else {
+      const kpi = st.dashboard_kpi || {};
+      incomeAktif = FF.safeNum(kpi.pemasukan_bulan_ini, 0);
+      expenseRutin = FF.safeNum(kpi.pengeluaran_bulan_ini, 0);
+    }
+
+    const incomePasif = Math.round(totalYieldBln);
+    const totalIncome = Math.round(incomeAktif + incomePasif);
+    const expenseTotal = Math.round(expenseRutin);
+    const expenseRutinTanpaCicilan = Math.max(0, Math.round(expenseTotal - (isDemo ? totalCicilanBln : 0)));
+    const surplus = Math.round(totalIncome - expenseTotal);
+    const reconDiff = totalIncome - (expenseTotal + surplus);
+
+    // 5. Rasio Kanonis (dengan zero-division guard)
+    const dtaPct = totalAset > 0 ? Number(((totalLiabilitas / totalAset) * 100).toFixed(1)) : null;
+    const dsrPct = incomeAktif > 0 ? Number(((totalCicilanBln / incomeAktif) * 100).toFixed(1)) : null;
+    const runwayBln = expenseTotal > 0 ? Number((kasCair / expenseTotal).toFixed(2)) : null;
+    const savingsRatePct = totalIncome > 0 ? Number(((surplus / totalIncome) * 100).toFixed(1)) : null;
+    const ffRatioPct = expenseTotal > 0 ? Number(((incomePasif / expenseTotal) * 100).toFixed(2)) : 0;
+
+    return {
+      Periode: isDemo ? '2026-12' : (st.bulanAktif || FF.todayWita().slice(0, 7)),
+      Kas_Cair: Math.round(kasCair),
+      Invest_Yield: Math.round(investYield),
+      Invest_NonYield: Math.round(investNonYield),
+      Total_Invest: totalInvest,
+      Total_Modal: Math.round(totalModal),
+      Total_Gain_Loss: totalGainLoss,
+      Total_Gain_Loss_Pct: totalGainLossPct,
+      Liab_CC: Math.round(liabCc),
+      Liab_Cicilan: Math.round(liabCicilan),
+      Total_Aset: totalAset,
+      Total_Liabilitas: totalLiabilitas,
+      Net_Worth: netWorth,
+      Total_Cicilan_Bulanan: Math.round(totalCicilanBln),
+      Income_Aktif: Math.round(incomeAktif),
+      Income_Pasif: incomePasif,
+      Total_Income: totalIncome,
+      Expense_Rutin_Hidup: expenseRutinTanpaCicilan,
+      Expense_Total: expenseTotal,
+      Surplus: surplus,
+      Recon_Diff: reconDiff,
+      DTA_Pct: dtaPct,
+      DSR_Pct: dsrPct,
+      Runway_Bln: runwayBln,
+      Savings_Rate_Pct: savingsRatePct,
+      FF_Ratio_Pct: ffRatioPct
+    };
   };
 })(window);
 // === END OF js/core.js ===
