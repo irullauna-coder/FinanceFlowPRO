@@ -1,6 +1,6 @@
 /**
  * js/charts-dashboard.js
- * FinanceFlow PRO Clone V1.8 — Tahap 3.2 (Synced with js/core.js & Tahap 3.5)
+ * Launa Finance Pro V2.0 — Tahap 3.2 (Synced with js/core.js & Tahap 3.5)
  *
  * Modul renderer untuk:
  *   1. Dashboard         -> FF.renderDashboard(container)
@@ -561,7 +561,7 @@
       return;
     }
     if (window.console && console.log) {
-      console.log('[FinanceFlow ' + (type || 'info') + '] ' + msg);
+      console.log('[Launa Finance Pro ' + (type || 'info') + '] ' + msg);
     }
   }
 
@@ -2084,7 +2084,7 @@
           tx.Updated_At || ''
         ];
       });
-      var filename = 'financeflow-riwayat-' +
+      var filename = 'launa-finance-pro-riwayat-' +
         safeFilenamePart(filter.bulan || 'ALL') + '-' +
         safeFilenamePart(filter.tipe || 'ALL') + '-' +
         todayWita() + '.csv';
@@ -2765,7 +2765,7 @@
           tx.Updated_At || ''
         ];
       });
-      downloadCsv('financeflow-laporan-' + safeFilenamePart(ym) + '.csv', headers, rows);
+      downloadCsv('launa-finance-pro-laporan-' + safeFilenamePart(ym) + '.csv', headers, rows);
       if (allData.truncated) {
         notify(
           'Laporan diekspor ' + rows.length + ' baris (sebagian terpotong' +

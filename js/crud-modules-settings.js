@@ -1,5 +1,5 @@
 /**
- * js/crud-modules-settings.js — FinanceFlow PRO Clone (V1.8)
+ * js/crud-modules-settings.js — Launa Finance Pro V2.0
  * Tahap 3.5 (Synced with js/core.js & js/views-modules.js)
  *
  * 27 data-action (terpisah dari 9 aksi js/crud-tx-akun.js):
@@ -239,7 +239,7 @@
     return { value: todayWita(), convertedFromDay: false, origDay: null };
   }
 
-  // Koleksi & accessor sesuai kolom spreadsheet FinanceFlow PRO V1.8 + filter soft-delete
+  // Koleksi & accessor sesuai kolom spreadsheet Launa Finance Pro V2.0 + filter soft-delete
   const isActiveRow = (r) => {
     if (typeof FF.isActiveRecord === 'function') return FF.isActiveRecord(r);
     if (!r || typeof r !== 'object') return false;
@@ -1708,7 +1708,7 @@ ${S} .ff-draft-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-
   async function handleResetLocalCache() {
     const ok = await confirmLocal({
       title: 'Reset Cache Lokal',
-      bodyHtml: `<div class="ff-warn-box">Cache data lokal (<code>ffpro_*</code> selain kredensial &amp; draf) akan dibersihkan lalu dimuat ulang.</div>
+      bodyHtml: `<div class="ff-warn-box">Cache data lokal (<code>launa_ff_*</code> selain kredensial &amp; draf) akan dibersihkan lalu dimuat ulang.</div>
         <p class="ff-hint" style="margin:0"><strong>Tetap aman (tidak dihapus):</strong> <code>API_URL</code>, <code>API_TOKEN</code>, dan <code>PENDING_DRAFTS</code>.</p>`,
       confirmText: 'Reset Cache',
       danger: true
@@ -1728,7 +1728,7 @@ ${S} .ff-draft-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-
       }
       keys.forEach((k) => {
         if (keepExact.has(k) || keepRe.test(k)) return;
-        if (appKeys.has(k) || /^ffpro_/i.test(k)) { sRemove(k); removed += 1; }
+        if (appKeys.has(k) || /^(launa_ff_|ffpro_)/i.test(k)) { sRemove(k); removed += 1; }
       });
       const st = getState();
       st.hideBalances = false;

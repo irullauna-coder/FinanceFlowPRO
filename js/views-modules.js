@@ -1,6 +1,6 @@
 /**
  * js/views-modules.js
- * FinanceFlow PRO Clone V1.8 — Tahap 3.3 (Synced with js/core.js & js/crud-tx-akun.js)
+ * Launa Finance Pro V2.0 — Tahap 3.3 (Synced with js/core.js & js/crud-tx-akun.js)
  *
  * Modul Router 11 Menu, Manajemen Sidebar Responsif & Renderer 7 View:
  *   1. Daftar Akun          -> FF.renderAccounts(container)     [#view-accounts]
@@ -101,7 +101,7 @@
     { key: 'MODE_TAMPILAN',         label: 'Mode Tampilan',          type: 'select',   desc: 'Preferensi tema antarmuka', options: ['light', 'dark', 'auto'] },
     { key: 'TIMEZONE',              label: 'Zona Waktu',             type: 'text',     desc: 'Standar waktu aplikasi (Asia/Makassar / WITA)' },
     { key: 'CURRENCY',              label: 'Mata Uang',              type: 'text',     desc: 'Kode mata uang utama (IDR)' },
-    { key: 'VERSI_APP',             label: 'Versi Aplikasi',         type: 'readonly', desc: 'Versi skema FinanceFlow PRO Clone' }
+    { key: 'VERSI_APP',             label: 'Versi Aplikasi',         type: 'readonly', desc: 'Versi skema Launa Finance Pro' }
   ];
 
   /* =========================================================================
@@ -561,7 +561,7 @@
       return;
     }
     if (window.console && console.log) {
-      console.log('[FinanceFlow ' + (type || 'info') + '] ' + safeMsg);
+      console.log('[Launa Finance Pro ' + (type || 'info') + '] ' + safeMsg);
     }
   }
 
@@ -721,7 +721,7 @@
     var activeView = normalizeViewId(FF.state.activeView || 'dashboard');
     var sapaan = getSetting('NAMA_SAPAAN', 'Boss!');
     var mode = getAppMode();
-    var versi = getSetting('VERSI_APP', 'V1.8');
+    var versi = 'V2.0';
     var tzRaw = getSetting('TIMEZONE', 'Asia/Makassar');
     var tzLabel = tzRaw === 'Asia/Makassar' ? 'WITA (UTC+8)' : tzRaw;
     var connLabel = !navigator.onLine ? 'Offline' : (mode === 'live' ? 'Terhubung Live' : 'Mode Demo Lokal');
@@ -765,7 +765,7 @@
         '<div class="ff-brand">' +
           '<span class="ff-brand-mark">FF</span>' +
           '<div class="ff-brand-text">' +
-            '<div class="ff-brand-name">FinanceFlow PRO</div>' +
+            '<div class="ff-brand-name">Launa Finance Pro</div>' +
             '<div class="ff-brand-ver" id="sidebarAppVersion">PRO Clone · ' + esc(versi) + '</div>' +
           '</div>' +
         '</div>' +
@@ -1885,7 +1885,7 @@
         a.Gain_Loss_Pct.toFixed(2), a.Status
       ];
     });
-    downloadCsv('financeflow-investasi-' + todayWita() + '.csv', headers, rows);
+    downloadCsv('launa-finance-pro-investasi-' + todayWita() + '.csv', headers, rows);
     notify('Berhasil mengekspor ' + rows.length + ' aset investasi.', 'success');
   }
 
@@ -2447,12 +2447,12 @@
 
     var healthyMin = getSetting('TARGET_SKOR_HEALTHY', '85');
     var warningMin = getSetting('TARGET_SKOR_WARNING', '60');
-    var versi = getSetting('VERSI_APP', 'V1.8');
+    var versi = 'V2.0';
 
     container.innerHTML = (
       '<section class="ff-view-header">' +
         '<div>' +
-          '<h2 class="ff-view-title">Panduan FinanceFlow PRO</h2>' +
+          '<h2 class="ff-view-title">Panduan Launa Finance Pro</h2>' +
           '<p class="ff-view-sub">Referensi cepat arsitektur, alur akuntansi &amp; operasional · ' + esc(versi) + ' (WITA, UTC+8)</p>' +
         '</div>' +
       '</section>' +
@@ -2568,7 +2568,7 @@
     var snapshot = {
       exported_at: new Date().toISOString(),
       timezone: 'Asia/Makassar',
-      versi: getSetting('VERSI_APP', 'V1.8'),
+      versi: 'V2.0',
       mode: getAppMode(),
       state: stripSensitive({
         dashboard_kpi: FF.state.dashboard_kpi || {},
@@ -2584,7 +2584,7 @@
       })
     };
     downloadFile(
-      'financeflow-backup-' + todayWita() + '.json',
+      'launa-finance-pro-backup-' + todayWita() + '.json',
       JSON.stringify(snapshot, null, 2),
       'application/json;charset=utf-8;'
     );
@@ -2611,7 +2611,7 @@
       if (meta.key === 'CURRENCY' && !curVal) curVal = 'IDR';
       if (meta.key === 'TARGET_SKOR_HEALTHY' && !curVal) curVal = '85';
       if (meta.key === 'TARGET_SKOR_WARNING' && !curVal) curVal = '60';
-      if (meta.key === 'VERSI_APP' && !curVal) curVal = 'V1.8';
+      if (meta.key === 'VERSI_APP' && !curVal) curVal = 'Launa Finance Pro V2.0';
 
       var inputHtml = '';
       if (meta.type === 'select') {

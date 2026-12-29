@@ -1,5 +1,5 @@
 /**
- * js/crud-tx-akun.js — FinanceFlow PRO Clone (V1.8) | Tahap 3.4 (Synced with js/core.js)
+ * js/crud-tx-akun.js — Launa Finance Pro V2.0
  * Cakupan: data-action, form/modal lokal, dan CRUD khusus untuk
  * Transaksi, Transfer, dan Akun sesuai kontrak Code.gs (PascalCase):
  *   - CREATE_TX (biasa & is_transfer), UPDATE_TX, DELETE_TX
