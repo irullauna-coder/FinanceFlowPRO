@@ -3849,3 +3849,114 @@ html[data-theme="dark"] .lf-tx-pill.is-exp { color: #f9a8d4; }
   .lf-daily-stats { grid-template-columns: 1fr; }
   .lf-cal-cell { min-height: 34px; }
 }
+
+/* =========================================================================
+ * LAUNA FINANCE PRO V2.0 — FASE 2 (Akun, Target, Tagihan, Gelas Koin, Panduan, Pengaturan)
+ * ========================================================================= */
+
+.lf-m2-kpi4 { display: grid; grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lf-m2-kpi3 { display: grid; grid-template-columns: 1.3fr repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lf-m2-gross { font-size: 12.5px; color: var(--ff-primary-hover); }
+
+.lf-m2-comp-bar {
+  display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--ff-track-bg); gap: 2px;
+}
+.lf-m2-comp-bar .is-bank { background: linear-gradient(90deg, #ec4899, #db2777); display: block; height: 100%; }
+.lf-m2-comp-bar .is-inv  { background: #10b981; display: block; height: 100%; }
+
+.lf-m2-type { font-size: 11px; font-weight: 700; color: var(--ff-text-secondary); background: var(--ff-surface-2); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--ff-border); }
+.lf-m2-porsi { height: 7px; width: 90px; border-radius: 999px; background: var(--ff-track-bg); overflow: hidden; }
+.lf-m2-porsi span { display: block; height: 100%; background: var(--ff-primary); border-radius: 999px; }
+
+.lf-m2-chip {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.lf-m2-chip.is-pink { background: var(--ff-primary-soft); color: var(--ff-primary-hover); border: 1px solid var(--ff-primary-border); }
+.lf-m2-chip.is-cc   { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.35); }
+.lf-m2-chip.is-warn { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+.lf-m2-chip.is-ok   { background: rgba(16, 185, 129, 0.14); color: #059669; border: 1px solid rgba(16, 185, 129, 0.38); }
+.lf-m2-chip.is-info { background: rgba(14, 165, 233, 0.14); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.35); }
+.lf-m2-chip.is-neutral { background: var(--ff-surface-3); color: var(--ff-text-secondary); }
+html[data-theme="dark"] .lf-m2-chip.is-cc { color: #f87171; }
+html[data-theme="dark"] .lf-m2-chip.is-warn { color: #fbbf24; }
+html[data-theme="dark"] .lf-m2-chip.is-ok { color: #34d399; }
+html[data-theme="dark"] .lf-m2-chip.is-info { color: #38bdf8; }
+
+/* Goals 10-cell battery grid */
+.lf-m2-goal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lf-goal-card .lf-bat-cell { height: 34px; }
+.lf-bat-cell.is-done { background: linear-gradient(180deg, #34d399, #10b981); }
+.lf-bat-pct.is-done { background: rgba(16, 185, 129, 0.16); color: #059669; border-color: rgba(16, 185, 129, 0.4); }
+html[data-theme="dark"] .lf-bat-pct.is-done { color: #34d399; }
+.lf-m2-goal-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+/* Bills Calendar + Right KPIs */
+.lf-m2-bills-top { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
+.lf-m2-bill-kpis { display: flex; flex-direction: column; gap: 12px; }
+.lf-cal-lg { min-height: 46px; }
+.lf-row-paid td { opacity: 0.62; }
+
+/* Coin Jars (Gelas Koin) */
+.lf-jars-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; align-items: end; padding-top: 8px; }
+.lf-jar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.lf-jar-pct { font-size: 11px; font-weight: 800; color: var(--ff-text-secondary); }
+.lf-jar-col.is-safe .lf-jar-pct { color: #db2777; }
+.lf-jar-col.is-warn .lf-jar-pct { color: #b45309; }
+.lf-jar-col.is-over .lf-jar-pct { color: #dc2626; }
+html[data-theme="dark"] .lf-jar-col.is-safe .lf-jar-pct { color: #34d399; }
+.lf-jar {
+  width: 58px; min-height: 118px; border: 2px solid var(--ff-border-strong); border-top: 0;
+  border-radius: 0 0 12px 12px; padding: 5px; display: flex; flex-direction: column-reverse; gap: 3px;
+  background: var(--ff-surface-2);
+}
+.lf-coin { height: 7px; border-radius: 999px; background: transparent; border: 1px dashed rgba(148,163,184,.25); }
+.lf-jar-col.is-safe .lf-coin.is-filled { background: linear-gradient(90deg, #ec4899, #f472b6); border: 0; }
+.lf-jar-col.is-warn .lf-coin.is-filled { background: linear-gradient(90deg, #f59e0b, #fbbf24); border: 0; }
+.lf-jar-col.is-over .lf-coin.is-filled { background: linear-gradient(90deg, #dc2626, #ef4444); border: 0; }
+html[data-theme="dark"] .lf-jar-col.is-safe .lf-coin.is-filled { background: linear-gradient(90deg, #10b981, #34d399); }
+.lf-jar-name { font-size: 11.5px; font-weight: 700; color: var(--ff-text); }
+.lf-jar-sub { font-size: 10px; color: var(--ff-text-muted); }
+
+.lf-slider-lbl { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--ff-text-secondary); }
+.lf-range-pink { width: 100%; accent-color: var(--ff-primary); cursor: pointer; }
+
+/* Panduan shortcuts + accordion */
+.lf-m2-shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lf-m2-sc-card {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  background: var(--ff-surface-2); border: 1px solid var(--ff-border); border-radius: 12px;
+  padding: 12px; cursor: pointer; transition: .15s ease; color: var(--ff-text);
+}
+.lf-m2-sc-card:hover { border-color: var(--ff-primary); background: var(--ff-primary-soft); }
+.lf-m2-sc-ico { font-size: 20px; }
+.lf-m2-faq-list { display: flex; flex-direction: column; gap: 8px; }
+.lf-m2-faq { border: 1px solid var(--ff-border); border-radius: 11px; overflow: hidden; }
+.lf-m2-faq.is-open { border-color: var(--ff-primary-border); }
+.lf-m2-faq-head {
+  width: 100%; border: 0; background: var(--ff-surface-2); color: var(--ff-text);
+  padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; text-align: left; font-size: 13px;
+}
+.lf-m2-faq-body { padding: 12px 14px; font-size: 12.5px; color: var(--ff-text-secondary); line-height: 1.55; background: var(--ff-surface); }
+
+/* Pengaturan Pink Mode Siang semantic Reset Cache button */
+#view-settings [data-action="reset-local-cache"] {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.45);
+}
+html[data-theme="dark"] #view-settings [data-action="reset-local-cache"] {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+@media (max-width: 1024px) {
+  .lf-m2-kpi4, .lf-m2-kpi3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lf-m2-kpi4 .lf-d-hero, .lf-m2-kpi3 .lf-d-hero { grid-column: 1 / -1; }
+  .lf-m2-bills-top, .lf-m2-goal-grid { grid-template-columns: 1fr; }
+  .lf-m2-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .lf-m2-kpi4, .lf-m2-kpi3, .lf-m2-shortcuts { grid-template-columns: 1fr; }
+}
