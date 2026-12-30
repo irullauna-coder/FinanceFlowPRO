@@ -652,7 +652,7 @@ ${S} .ff-info-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padd
 
     const title = isEdit
       ? (isEditTransfer ? 'Edit Transfer' : 'Edit Transaksi')
-      : (isCreateTransferInit ? 'Transfer Antar Akun' : 'Tambah Transaksi');
+      : (isCreateTransferInit ? 'Transfer Antar Akun' : 'Tambah Transaksi Baru');
 
     const groupLabel = transferGroupId ? ` (${transferGroupId})` : '';
     const sideLabel = origSideTipe === 'Income' ? 'Income / Masuk' : 'Expense / Keluar';
@@ -664,6 +664,14 @@ ${S} .ff-info-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padd
           ${!isEdit ? `<option value="Transfer"${tipeInit === 'Transfer' ? ' selected' : ''}>Transfer</option>` : ''}
         `;
 
+    const pillSwitcherHtml = isEditTransfer ? '' : `
+      <div class="lf-tx-pills" role="tablist" aria-label="Pilih tipe transaksi">
+        <button type="button" class="lf-tx-pill${tipeInit === 'Expense' ? ' is-active is-exp' : ''}" data-tx-pill="Expense">Pengeluaran</button>
+        <button type="button" class="lf-tx-pill${tipeInit === 'Income' ? ' is-active is-inc' : ''}" data-tx-pill="Income">Pemasukan</button>
+        ${!isEdit ? `<button type="button" class="lf-tx-pill${tipeInit === 'Transfer' ? ' is-active is-trf' : ''}" data-tx-pill="Transfer">Transfer</button>` : ''}
+      </div>
+    `;
+
     openLocalModal({
       title,
       bodyHtml: `
@@ -673,22 +681,20 @@ ${S} .ff-info-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padd
               Transaksi ini merupakan sisi <strong>${esc(sideLabel)}</strong> dari pasangan transfer${esc(groupLabel)}. Perubahan atau penghapusan akan disinkronkan dengan pasangan transfer oleh server.
             </div>
           ` : ''}
+          ${pillSwitcherHtml}
+          <select id="ff-tx-tipe" name="Tipe" required${isEditTransfer ? ' disabled' : ''} style="display:none">
+            ${tipeOptionsHtml}
+          </select>
+
           <div class="ff-row-2">
-            <div class="ff-field">
-              <label for="ff-tx-tipe">Tipe</label>
-              <select id="ff-tx-tipe" name="Tipe" required${isEditTransfer ? ' disabled' : ''}>
-                ${tipeOptionsHtml}
-              </select>
-            </div>
             <div class="ff-field">
               <label for="ff-tx-tanggal">Tanggal (WITA)</label>
               <input id="ff-tx-tanggal" name="Tanggal" type="date" value="${esc(tanggalInit)}" required />
             </div>
-          </div>
-
-          <div class="ff-field">
-            <label for="ff-tx-nominal">Nominal (Rp)</label>
-            <input id="ff-tx-nominal" name="Nominal" type="text" inputmode="numeric" value="${esc(nominalInit)}" placeholder="Contoh: 150000" required />
+            <div class="ff-field">
+              <label for="ff-tx-nominal">Nominal (Rp)</label>
+              <input id="ff-tx-nominal" name="Nominal" type="text" inputmode="numeric" class="lf-tx-nominal-input" value="${esc(nominalInit)}" placeholder="150.000" required />
+            </div>
           </div>
 
           <div class="ff-field" id="ff-wrap-kategori" style="${(isCreateTransferInit || isEditTransfer) ? 'display:none' : ''}">
@@ -708,18 +714,18 @@ ${S} .ff-info-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padd
 
           <div class="ff-field">
             <label for="ff-tx-noref">No_Ref (opsional)</label>
-            <input id="ff-tx-noref" name="No_Ref" type="text" value="${esc(noRefInit)}" placeholder="Referensi bank untuk deteksi duplikasi" />
+            <input id="ff-tx-noref" name="No_Ref" type="text" value="${esc(noRefInit)}" placeholder="Nomor struk / referensi" />
           </div>
 
           <div class="ff-field">
             <label for="ff-tx-catatan">Catatan</label>
-            <textarea id="ff-tx-catatan" name="Catatan" rows="2" placeholder="Tulis keterangan transaksi...">${esc(catatanInit)}</textarea>
+            <textarea id="ff-tx-catatan" name="Catatan" rows="2" placeholder="Tulis deskripsi singkat...">${esc(catatanInit)}</textarea>
           </div>
         </form>
       `,
       footerHtml: `
         <button type="button" class="ff-btn ff-btn-ghost" data-ff-local-close="${MODAL_ID}">Batal</button>
-        <button type="button" class="ff-btn ff-btn-primary" id="ff-tx-submit-btn">${isEdit ? 'Simpan Perubahan' : 'Simpan'}</button>
+        <button type="button" class="ff-btn ff-btn-primary" id="ff-tx-submit-btn">${isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi'}</button>
       `,
       onMount: (ov) => {
         const selTipe = ov.querySelector('#ff-tx-tipe');
@@ -729,6 +735,22 @@ ${S} .ff-info-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padd
         const wrapTujuan = ov.querySelector('#ff-wrap-akun-tujuan');
         const selSumber = ov.querySelector('#ff-tx-akun-sumber');
         const selTujuan = ov.querySelector('#ff-tx-akun-tujuan');
+
+        ov.querySelectorAll('[data-tx-pill]').forEach((pillBtn) => {
+          pillBtn.addEventListener('click', () => {
+            const val = pillBtn.getAttribute('data-tx-pill');
+            if (!selTipe || selTipe.disabled) return;
+            selTipe.value = val;
+            ov.querySelectorAll('[data-tx-pill]').forEach((b) => {
+              const bv = b.getAttribute('data-tx-pill');
+              b.classList.toggle('is-active', bv === val);
+              b.classList.toggle('is-exp', bv === val && val === 'Expense');
+              b.classList.toggle('is-inc', bv === val && val === 'Income');
+              b.classList.toggle('is-trf', bv === val && val === 'Transfer');
+            });
+            selTipe.dispatchEvent(new Event('change'));
+          });
+        });
 
         const syncTipeUI = (resetStale = false) => {
           if (isEditTransfer) {

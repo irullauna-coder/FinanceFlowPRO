@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Launa Finance Pro V2.0 — Aplikasi manajemen kekayaan, neraca, portofolio investasi, dan arus kas pribadi berbasis Google Sheets.">
-  <meta name="theme-color" content="#f1f5f9" id="metaThemeColor">
+  <meta name="theme-color" content="#fdf7fa" id="metaThemeColor">
   <title>Launa Finance Pro V2.0</title>
   <link rel="manifest" href="manifest.json">
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='26' font-weight='800'%3ELP%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec4899'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='26' font-weight='800'%3ELP%3C/text%3E%3C/svg%3E"
   >
   <!-- Anti-FOUC: terapkan tema tersimpan sebelum CSS selesai di-render (migrasi otomatis ffpro_* -> launa_ff_*) -->
   <script>
@@ -46,7 +46,7 @@
       root.classList.toggle('dark', resolved === 'dark');
       var meta = document.getElementById('metaThemeColor');
       if (meta) {
-        meta.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#f1f5f9');
+        meta.setAttribute('content', resolved === 'dark' ? '#070d0c' : '#fdf7fa');
       }
     })();
   </script>
@@ -390,6 +390,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <script src="js/core.js"></script>
   <script src="js/charts-dashboard.js"></script>
+  <script src="js/dashboard-v2.js"></script>
   <script src="js/views-modules.js"></script>
   <script src="js/portfolio-v2.js"></script>
   <script src="js/crud-tx-akun.js"></script>
@@ -559,7 +560,7 @@
         root.classList.toggle('dark', resolved === 'dark');
 
         if (els.metaTheme) {
-          els.metaTheme.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#f1f5f9');
+          els.metaTheme.setAttribute('content', resolved === 'dark' ? '#070d0c' : '#fdf7fa');
         }
         if (els.themeBtn) {
           els.themeBtn.textContent = resolved === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19';
