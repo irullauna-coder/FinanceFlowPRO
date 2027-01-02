@@ -621,7 +621,7 @@
             '<div class="lf-kpi-head"><span>NET WORTH<span class="lf-desk"> (KEKAYAAN BERSIH)</span></span>' + infoIconHtml('nw', 'Total Aset dikurangi Total Liabilitas.') + '</div>' +
             '<div class="lf-kpi-val ' + (summary.Net_Worth < 0 ? 'ff-amt-expense' : 'lf-val-emerald') + '"><span class="lf-desk">' + esc(fmtRp(summary.Net_Worth)) + '</span><span class="lf-mob">' + esc(fmtRpShort(summary.Net_Worth, 1)) + '</span></div>' +
             '<div class="lf-kpi-sub">Aset − Liabilitas</div>' +
-            '<span class="lf-kpi-badge ' + (summary.Surplus >= 0 ? 'is-good' : 'is-bad') + '">Savings ' + fmtPct(summary.Savings_Rate_Pct, 1) + '<span class="lf-desk"> • ' + (summary.Surplus >= 0 ? '+' : '') + esc(fmtRpShort(summary.Surplus)) + '/bln</span></span>' +
+            '<span class="lf-kpi-badge ' + (summary.Surplus >= 0 ? 'is-good' : 'is-bad') + '">Savings ' + fmtPct(summary.Savings_Rate_Pct, 1) + '<span class="lf-desk">&nbsp;• ' + (summary.Surplus >= 0 ? '+' : '') + esc(fmtRpShort(summary.Surplus)) + '/bln</span></span>' +
           '</article>' +
           '<article class="lf-kpi-card is-accent-' + (dtaCls === 'is-bad' ? 'red' : (dtaCls === 'is-warn' ? 'amber' : 'emerald')) + '">' +
             '<div class="lf-kpi-head"><span>DEBT-TO-ASSET<span class="lf-desk"> RATIO</span></span>' + infoIconHtml('dta', 'Total Liabilitas ÷ Total Aset × 100%. Hijau <30%, Kuning 30–50%, Merah >50%.') + '</div>' +
@@ -782,7 +782,7 @@
                 '<div class="lf-ff-fill" style="width:' + mainFillPct + '%"></div>' +
                 '<div class="lf-ff-needle" style="left:' + mainFillPct + '%"><span>' + fmtPct(ffRatio, 2) + '</span></div>' +
               '</div>' +
-              '<div class="lf-ff-marks"><span style="left:0%">0%</span><span style="left:5%">5% Tagihan</span><span style="left:25%">25% Pokok</span><span style="left:50%">50% Lean FIRE</span><span style="left:100%">100% Bebas</span></div>' +
+              '<div class="lf-ff-marks"><span style="left:0%">0%</span><span style="left:11%">5% Tagihan</span><span style="left:28%">25% Pokok</span><span style="left:52%">50% Lean FIRE</span><span style="left:100%">100% Bebas</span></div>' +
             '</div>' +
             '<div class="lf-ff-zoom">' +
               '<div class="lf-ff-zoom-lbl"><span class="lf-desk">Zoom Skala Awal (0–' + zoomMax + '%)</span><span class="lf-mob lf-val-emerald">Pasif ' + esc(fmtRpShort(summary.Income_Pasif)) + ' ÷ Target ' + esc(fmtRpShort(expBasis)) + ' = ' + fmtPct(ffRatio, 2) + '</span></div>' +
