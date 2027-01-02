@@ -763,10 +763,10 @@
     sidebar.innerHTML = (
       '<div class="ff-sidebar-head">' +
         '<div class="ff-brand">' +
-          '<span class="ff-brand-mark">FF</span>' +
+          '<span class="ff-brand-mark">LP</span>' +
           '<div class="ff-brand-text">' +
             '<div class="ff-brand-name">Launa Finance Pro</div>' +
-            '<div class="ff-brand-ver" id="sidebarAppVersion">PRO Clone · ' + esc(versi) + '</div>' +
+            '<div class="ff-brand-ver" id="sidebarAppVersion">' + esc(versi) + '</div>' +
           '</div>' +
         '</div>' +
         '<button type="button" class="ff-sidebar-close ff-mobile-only" data-action="sidebar-close" aria-label="Tutup menu">&times;</button>' +
@@ -839,19 +839,27 @@
           notify((err && err.message) || 'Gagal memuat laporan keuangan.', 'error');
         });
       } else if (viewId === 'accounts') {
-        renderAccounts(mountEl);
+        if (typeof FF.renderAccounts === 'function') FF.renderAccounts(mountEl);
+        else renderAccounts(mountEl);
       } else if (viewId === 'goals') {
-        renderGoals(mountEl);
+        if (typeof FF.renderGoals === 'function') FF.renderGoals(mountEl);
+        else renderGoals(mountEl);
       } else if (viewId === 'bills') {
-        renderBills(mountEl);
+        if (typeof FF.renderBills === 'function') FF.renderBills(mountEl);
+        else renderBills(mountEl);
       } else if (viewId === 'investments') {
-        renderInvestments(mountEl);
+        if (typeof FF.renderInvestments === 'function') FF.renderInvestments(mountEl);
+        else renderInvestments(mountEl);
       } else if (viewId === 'budget') {
-        renderBudgeting(mountEl);
+        if (typeof FF.renderBudget === 'function') FF.renderBudget(mountEl);
+        else if (typeof FF.renderBudgeting === 'function') FF.renderBudgeting(mountEl);
+        else renderBudgeting(mountEl);
       } else if (viewId === 'guide') {
-        renderGuide(mountEl);
+        if (typeof FF.renderGuide === 'function') FF.renderGuide(mountEl);
+        else renderGuide(mountEl);
       } else if (viewId === 'settings') {
-        renderSettings(mountEl);
+        if (typeof FF.renderSettings === 'function') FF.renderSettings(mountEl);
+        else renderSettings(mountEl);
       }
     } catch (err) {
       mountEl.innerHTML = (
